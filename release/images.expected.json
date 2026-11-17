@@ -1,0 +1,29 @@
+{
+  "status": "TESTING RELEASE; fresh-PC functionality unverified",
+  "repository": "shakirulewu/oran-portable",
+  "images": {
+    "gui": {
+      "local_id": "sha256:0ad34139e7e8c4552d015d440f4b1f1dbcce2393502cb58b0a32bd1ea8458f9c",
+      "tag": "shakirulewu/oran-portable:gui-v2"
+    },
+    "bridge": {
+      "local_id": "sha256:f95c82ce9a1fc69a4519f90741c060c3b2a3f1274bef996b8777a237e4591eee",
+      "tag": "shakirulewu/oran-portable:bridge-v2"
+    },
+    "ns3": {
+      "local_id": "sha256:e2d070da4e2e1742fbef3f714b48506ae0bab1f4ceb1765928afbb13ff4d7c5c",
+      "tag": "shakirulewu/oran-portable:ns3-v2"
+    },
+    "open5gs": {
+      "local_id": "sha256:b73a1edbfbba8865d7cff609ca2c1609ffdd6179dca7ad1bcc466ae65dd554d2",
+      "tag": "shakirulewu/oran-portable:open5gs-v2"
+    },
+    "flexric": {
+      "local_id": "sha256:174e1b47b32323ee2d9b3b7ee32edff7153eda615939436e8ae90683912cb457",
+      "tag": "shakirulewu/oran-portable:flexric-v2"
+    }
+  },
+  "influxdb": "influxdb@sha256:2601e27d6b7eac276017d7ea48d2685d52639cea974744b5877924376283a4cd",
+  "baseline_launcher_sha256": "175bef7c4075b43f87dd81a91fd8bfcbd328462ea039c0c3c0921e276c1f9b94",
+  "provenance": "Image IDs supplied by PC2 owner; publishing script must verify locally before tagging. No application rebuild."
+}
