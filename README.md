@@ -1,139 +1,255 @@
-# Portable O-RAN Simulator v2 — TESTING RELEASE
+# Portable O-RAN Simulator
 
-For colleague testing. **Not yet verified on a fresh PC. No final v2.0.0 release tag.**
+## An Extended Version of ns-O-RAN-flexric with Open5GS Integration and Network Slicing Support
 
-This branch packages the exact PC2-owner-approved images; it does not rebuild the
-simulator or require the private custom ns-3 source archive. Untested Phase B
-static-distribution changes are excluded. Future updates will be named v2.1,
-v2.2, etc.; existing v1/final images and branches remain unchanged.
+![Release preparation](https://img.shields.io/badge/release-v2.1%20preparation-blue)
+![PC2 candidate validation](https://img.shields.io/badge/PC2%20candidate-runtime%20evidence-green)
+![Fresh PC validation](https://img.shields.io/badge/fresh%20PC-validation%20pending-orange)
 
-## New Linux test PC: clone, pull and start
+> **Release status:** v2.1 is an unpublished candidate package. Proposed Docker Hub tags are listed in `docs/IMAGE-MAPPING.md`, but registry existence/digests and fresh-PC installation have not been verified. Runtime results below refer to the PC2 candidate, not a fresh-PC run.
 
-Use an x86-64 Linux host with Docker Engine, Docker Compose v2, Docker access,
-Git, curl, and Internet access to Docker Hub. Windows/macOS Docker Desktop and
-ARM hosts are not validated. Use a dedicated lab host: the stack uses host
-networking, a privileged core container, and Docker socket access for GUI
-Start/Stop. Ports 8000 and 8086 and subnets 10.77.0.0/24 and 10.45.1.0/24 must
-not conflict with another stack or VPN. Startup refuses existing oran-portable
-containers. **Do not run startup on the active PC2 simulator host or PC1.**
+This project extends the [ns-O-RAN-flexric](https://github.com/Orange-OpenSource/ns-O-RAN-flexric) simulation environment with an Open5GS 5G Core, runtime RAN slice policies, a feasibility-aware mmWave scheduler, run-aware KPI collection, and a web dashboard. The project builds on upstream ns-3/mmWave and FlexRIC functionality; it is not an original NORI or 5G-LENA implementation.
 
-```bash
-git clone --branch portable-v2 --single-branch https://github.com/shakirul6996/oran-portable-slicing.git
-cd oran-portable-slicing
-./start.sh
+The README structure follows the comprehensive technical-documentation approach used by [NORI](https://github.com/lasseufpa/nori). All descriptions below are specific to this project and its inspected source and evidence.
+
+## Navigation
+
+- [Overview](#overview)
+- [What you get](#what-you-get)
+- [How it works](#how-it-works)
+- [Components and compatibility](#components-and-compatibility)
+- [Quick start](#quick-start-with-docker)
+- [Run a simulation](#running-simulations-through-the-gui)
+- [Three-slice resource allocation](#three-slice-resource-allocation-and-e2-control)
+- [MAC scheduling](#mac-scheduling-and-two-pass-symbol-uplift)
+- [Dashboard](#dashboard-and-screenshots)
+- [KPIs](#runtime-kpis-and-monitoring)
+- [Validation](#pc2-runtime-validation)
+- [Troubleshooting](#troubleshooting)
+- [Documentation and release notes](#documentation-and-release-notes)
+- [Acknowledgments and license](#upstream-acknowledgment-licensing-and-contact)
+- [v2.1 publication checklist](#v21-publication-and-fresh-pc-checklist)
+
+## Overview
+
+Portable O-RAN Simulator provides a reproducible research environment for exercising an ns-3 mmWave RAN, a FlexRIC Near-RT RIC, and an Open5GS 5G Core together. The RAN connects to the core over N2/NGAP for control-plane procedures and N3/GTP-U for user-plane traffic. FlexRIC connects to the simulated RAN over E2 for KPM monitoring and RAN control.
+
+The work extends the ns-O-RAN-flexric base with these project contributions:
+
+1. **Open5GS integration:** real Open5GS registration, PDU-session setup, N2/NGAP and N3/GTP-U paths in the integrated scenario.
+2. **RAN slicing:** S-NSSAI-to-radio-slice association and configurable per-slice target/minimum/maximum/dedicated resource policies.
+3. **Feasibility-aware scheduling:** a bounded two-pass procedure that checks slice-limited RB/TB/RLC feasibility, then considers legal shared downlink symbol-span uplift using the scheduler's AMC and RLC grant path.
+4. **FlexRIC integration:** E2 Setup, E2SM-KPM indications, and E2SM-RC slice-control requests are supported by the integrated source. A control ACK is evidence of control-message handling; scheduler logs are used separately to verify an observed target update.
+5. **KPI and dashboard pipeline:** telemetry ingestion, run-aware historical queries, freshness-aware live presentation, scheduler windows, and compact dashboard views.
+6. **Portable deployment:** Docker Compose definitions, pinned build inputs, and lifecycle-gated simulation startup are provided. The current PC2 Compose file is a local source-build definition; it is not yet the published v2.1 pull-only installer.
+
+The platform does **not** implement a GNN, a Non-RT RIC optimizer, or complete joint Core–RAN policy management. The Near-RT xApp changes RAN slice targets; it does not coordinate Open5GS PCF/SMF policy or perform end-to-end Core–RAN optimization.
+
+## What you get
+
+| Capability | Implementation | Evidence boundary |
+|---|---|---|
+| mmWave RAN simulation | ns-3 scenario `scratch_scenario-zero-slicing`, with the project mmWave stack and custom scheduler | Source and scenario builds are recorded in the candidate evidence archive. |
+| 5G Core | Open5GS 5GC connected to the simulated RAN through N2 and N3 | PC2 runs have exercised registration, sessions and traffic. Fresh-PC interoperation remains pending. |
+| Near-RT RIC | FlexRIC with E2 Setup, KPM monitoring and RC control integration | KPM/RC execution evidence exists for PC2. Do not infer successful scheduler enforcement from an ACK alone. |
+| Three radio slices | Slice IDs 1–3 associated with core S-NSSAI values and per-cell resource policies | Scheduler snapshots and windows record budget and scheduled RB-symbol attribution. Policy ratios are not measured utilization. |
+| Multi-PDU UE | UE1 can establish PSI 5 and PSI 6 sessions with separate application ports | The integrated scenario configures both sessions; run acceptance should verify each receiver counter. |
+| Feasibility-aware DL scheduling | Slice-constrained PF allocation, AMC-derived TB checks, RLC grant feasibility and bounded symbol uplift | Candidate logs include `[DL-SYMBOL-PLAN]` and planned/final share comparisons. Runtime benefits are not claimed without matched comparisons. |
+| Run lifecycle | Infrastructure starts independently; GUI Start New owns simulation launch; Stop and Reset update lifecycle state | The current launcher and lifecycle integration are in the source tree. Fresh-PC behavior remains to be accepted. |
+| KPI history | Run-scoped measurements with source timestamps and separately tracked ingestion progress | Historical run selection and charts are implemented. Supported metrics and limitations are listed below. |
+| Docker deployment | Compose services for core, RIC, database, GUI, bridge, pusher and gated RAN/traffic containers | Current Compose references local image names and builds. v2.1 registry names/tags are not yet assigned. |
+
+## How it works
+
+```mermaid
+flowchart LR
+    UE[UE applications and radio devices] <-->|mmWave PHY / MAC / RLC / PDCP| RAN[ns-3 mmWave RAN\ncustom slice-aware scheduler]
+    RAN <-->|N2: NGAP over SCTP| AMF[Open5GS AMF]
+    RAN <-->|N3: GTP-U over UDP| UPF[Open5GS UPF]
+    UEAPP[Downlink traffic generator] --> UPF
+    RAN <-->|E2: KPM monitoring and RC control| RIC[FlexRIC Near-RT RIC\nKPM and slice-control xApps]
+    RAN --> TEL[Telemetry files and KPI exporter]
+    TEL --> DB[(InfluxDB)]
+    DB --> GUI[Web dashboard\nGUI / bridge / pusher]
+    LIFE[Lifecycle and run metadata] --> RAN
+    LIFE --> GUI
 ```
 
-This pulls the images, creates but does not start ns-3/traffic, and starts only
-Open5GS, FlexRIC, InfluxDB, GUI, Bridge and Pusher. There are no image build
-instructions in Compose. Open http://127.0.0.1:8000 on the test PC.
-For remote viewing, use an SSH tunnel (`ssh -L 8000:127.0.0.1:8000 user@test-pc`).
-The GUI itself uses host networking and must be kept on a trusted lab network.
+### Control plane
 
-Expected initial GUI status: **Simulation inactive**. Click **Start new** with
-`scratch/scenario-zero-slicing.cc`, 3 mmWave cells, 5 UEs, 600 m cell spacing,
-500 m UE spacing, 3.5 GHz and 20 MHz. Start with 10 simulated seconds. The
-validated model uses 60 kHz SCS and 28 modeled RB per cell. Simulated seconds
-can take much longer than wall-clock seconds.
+The ns-3 RAN's Open5GS integration exchanges N2/NGAP signaling with the AMF. Open5GS owns core-side UE registration and PDU-session procedures; the integrated RAN handles the corresponding radio/core association and bearer setup. The E2 connection is separate: FlexRIC is the Near-RT RIC, while the scheduler remains in the simulated RAN.
 
-- Start launches ns-3 and the optional real downlink workload.
-- Stop ends the run/workload and leaves infrastructure running.
-- Reset clears run state without automatically starting a run.
-- Natural completion should show **Run completed**, with recorded cards/history.
-- Start a second run to test repeatability.
+### User plane
 
-## Included functionality and limits
+For downlink, the configured server/generator sends UDP traffic through the Open5GS UPF. The UPF forwards user packets over N3/GTP-U to the RAN, which maps the session/bearer to radio logical channels and schedules it through PDCP, RLC, MAC and PHY. The UE application receiver records delivered datagrams. Uplink follows the reverse radio-to-RAN-to-UPF path. Application delivery, PDCP counters and scheduler occupancy are separate measurements and should not be substituted for one another.
 
-Real Open5GS N2/N3 integration, UE1's two-session workload, E2/FlexRIC control,
-custom 2D scheduling, run-aware historical KPIs, separate KPI History tab, and
-per-cell/per-slice scheduled RB-symbol accounting are included in the approved
-images. An E2 ACK is separate from scheduler enforcement. Frequency budgets,
-scheduled occupancy and successful payload utilization are different quantities.
-Unsupported measurements remain unavailable. This release does not assert QoS
-isolation, energy savings, mobility, handover or packet-to-PDU isolation.
+### Policy ownership
 
-Baseline UE geometry is the original eastward line, not a forced 2/2/1 attachment.
-Actual serving cells must come from observations. The proposed future static
-profile is absent.
+Open5GS supplies core session and S-NSSAI context. The RAN maps that context to a local radio slice. FlexRIC RC control can update slice target ratios at the RAN scheduler. The scheduler applies local budgets and grant decisions. This is RAN resource control, not proof that the Open5GS core independently enforces per-slice radio QoS.
 
-The Open5GS image supplies its embedded laboratory subscriber CSV and utility;
-no PC2 subscriber CSV, private environment file, database snapshot or telemetry
-is included in Git. Default database settings are lab defaults, not production
-credentials. Do not connect real subscribers or reuse these lab credentials.
-Runtime directories are shared between root and simulator UID 1000 and are made
-world-writable by startup; keep this checkout on a dedicated trusted lab host.
+## Components and compatibility
 
-## Read-only acceptance checks
+| Component | Role | Version/source note |
+|---|---|---|
+| ns-3 mmWave and ns-O-RAN-flexric base | Discrete-event simulation, radio stack and O-RAN integration base | Source overlays are included in this staging package; complete build archives are not. See `docs/BUILD-NOTES.md`. |
+| Integrated scenario | Open5GS registration/session setup, slice binding and application traffic setup | `source/ns3-updates/scratch/scenario-zero-slicing.cc` |
+| FlexRIC | Near-RT RIC and E2 interface | Proposed image reference is listed in `docs/IMAGE-MAPPING.md`; registry digest remains pending. |
+| Open5GS | 5G Core | Source preparation identifies v2.7.6 and commit `d9d3abdd480be96fac3bc8a997e83446648763ca`; safe v2.1 image still requires verification. |
+| InfluxDB | KPI storage | Staged Compose pins an InfluxDB image digest. |
+| GUI, bridge and pusher | Lifecycle controls, visualization and telemetry ingestion | All three use one proposed `gui-v2.1` reference in `compose.portable-v2.1.yaml`. |
+| Docker platform | Compose deployment | Staged Compose targets `linux/amd64`. |
+
+Compatibility is tied to the candidate images and configuration. The staged source tree is not a complete from-source build bundle; it should not be generalized to arbitrary ns-3, mmWave, Open5GS, FlexRIC or Docker versions.
+
+## Quick start with Docker
+
+### Release status and v2.1 install path
+
+The v2.1 GitHub branch/release and Docker Hub tags have not been verified or published. The staged pull-only Compose file uses **proposed** `shakirulewu/oran-portable` image tags documented in `docs/IMAGE-MAPPING.md`; tag existence and digests remain pending. Fresh-PC validation is outstanding.
+
+The staged package includes a version-specific pull-only Compose file. Its image references are deliberately gated until the registry has been checked. On a separate Linux host with Docker Engine and the Compose v2 plugin:
 
 ```bash
-./scripts/compose.sh ps -a
-curl --fail http://127.0.0.1:8000/kpi-runs
-curl --fail http://127.0.0.1:8000/refresh-data
-# After a manually completed run:
-docker inspect -f '{{.State.Status}} exit={{.State.ExitCode}}' oran-portable-ns3
-grep -E '\[RUN-CLOCK\]|\[UE-DL-RX\]|\[SLICE-STATE\]' logs/runtime-slice.log
+./scripts/setup-v2.1.sh
+# Review local files. Set the gate to 1 only after verifying every proposed tag.
+sed -i 's/^PORTABLE_REGISTRY_TAGS_VERIFIED=0$/PORTABLE_REGISTRY_TAGS_VERIFIED=1/' .env.v2.1
+./scripts/run-v2.1.sh
 ```
 
-Confirm five registrations, both UE1 sessions, new E2 Setup, nonzero receiver
-counters (including UE1 ports 5000/6000), DU/CU telemetry, correct freshness,
-KST run selection, completed-history reload, and valid per-cell scheduler
-accounting. Retain evidence locally for two runs. Do not mistake old Docker logs
-for evidence from the current run. Report the Run IDs, failures and host/Docker
-versions to the maintainer before promoting this testing release.
+The staged source/Dockerfiles are not a complete reproducible from-source build package. See `docs/BUILD-NOTES.md`. Do not set the registry gate until the proposed image tags and immutable digests are verified.
 
-If startup fails, inspect `./scripts/compose.sh logs --tail=100` and report it.
-Do not prune resources, delete volumes, or rerun startup over an unknown stack.
-On this test host only, shut down infrastructure with
-`./scripts/compose.sh stop`; this preserves containers, volumes and history.
-After that, resume with
-`./scripts/compose.sh up -d --no-build open5gs flexric influxdb gui gui-bridge gui-pusher`.
-Do not start ns3-ran directly; use the GUI.
+`setup-v2.1.sh` creates a random local InfluxDB password and fresh subscriber keys without printing them. Keep `.env.v2.1`, `config/open5gs.env` and `runtime-secrets/` private. The Open5GS image must also be inspected to ensure no historical subscriber database exists in its layers.
 
-## Images and provenance
+### Services and startup behavior
 
-Docker Hub repository: `shakirulewu/oran-portable`.
+The startup script pulls and starts `open5gs`, `flexric`, `influxdb`, `gui`, `gui-bridge` and `gui-pusher`. It creates `ns3-ran` in a non-running state under the `simulation` profile. If enabled, it also creates the optional `demo-traffic` container without starting it. The dashboard listens at `http://127.0.0.1:8000`.
 
-| Service | Testing tag |
+This setup mounts the Docker socket into the GUI so it can manage the gated simulation container. Use it on a trusted research host; it is not a hardened multi-tenant or public-facing deployment. InfluxDB is bound to loopback, and persistent named volumes retain database and Open5GS state.
+
+## Running simulations through the GUI
+
+1. Start the prepared infrastructure with `./scripts/run-v2.1.sh` after image verification.
+2. Open `http://127.0.0.1:8000` on the host.
+3. Review the simulation configuration and choose a scenario, seed/run values, cell/UE counts, radio settings and traffic parameters.
+4. Select **Start New**. The backend creates a run identity and launches the ns-3 scenario; optional traffic starts through the configured lifecycle path when readiness conditions are satisfied.
+5. Observe lifecycle status, live KPIs, scheduler data and E2 status. Distinguish fresh live samples from retained historical measurements.
+6. Use **Stop** to stop an active simulation/traffic process while leaving infrastructure services running. **Reset** clears run state; it does not automatically start another simulation.
+7. A naturally completed run is shown as completed and remains selectable in KPI History.
+
+For reproducible comparisons, record the full GUI/configuration export, simulation run ID, random seed and run number, policy transition times, traffic workload and image identities. A matching nominal seed alone does not guarantee identical outcomes if scenario inputs or software images differ.
+
+## Three-slice resource allocation and E2 control
+
+The integrated scenario defines three radio slices with initial target weights of **50/30/20**. The scenario policy definitions include configured minimum, maximum and dedicated ratios; the scheduler computes cell-specific RB budgets under those constraints. These values describe policy and frequency-resource budgets, not measured traffic or utilization.
+
+The control path is:
+
+```text
+GUI slice-control request
+  → FlexRIC RC control xApp
+  → E2SM-RC control message
+  → ns-3 RAN control handler
+  → per-cell scheduler target update
+  → slice RB budgets and UE scheduling
+  → SLICE-SNAPSHOT / SLICE-WINDOW evidence
+```
+
+KPM monitoring and RC control are separate E2 functions. The simulator source advertises KPM function ID 2 and RC function ID 3 in its local configuration; these are implementation identifiers, not a claim that every external RIC supports the same model. An E2 control ACK confirms message handling, but the effective scheduler target and subsequent resource window must be observed independently.
+
+The GUI reports requested policy, control/ACK state, scheduler-observed targets, per-cell RB budgets and recorded scheduled RB-symbol occupancy as distinct concepts. A target ratio does not mean that the same percentage of RBs or payload was actually used. Source files are included under `source/gui/topology-clock/` and `source/ns3-build/`; raw scheduler accounting semantics are documented in the source comments and `docs/BUILD-NOTES.md`.
+
+## MAC scheduling and two-pass symbol uplift
+
+The custom scheduler retains proportional-fair selection and per-slice constraints. Its bounded feasibility procedure has two stages:
+
+1. **Slice-limited RB feasibility:** calculate candidate transport-block sizes using the configured mmWave AMC and test the actual queued RLC grant within each slice's allowed RB range. Feasible RB shares are allocated without exceeding the slice budget; the scheduler's final RLC grant guard remains active.
+2. **Shared DL symbol-span selection:** when fresh downlink symbol slack remains after reservations, evaluate candidate shared symbol spans using per-slice service calculations and the actual AMC/RLC feasibility path. The selected span is constrained by the available fresh symbols and the existing scheduling reservations.
+
+The implementation emits bounded `[DL-SYMBOL-PLAN]` and `[DL-SYMBOL-RB-COMPARE]` diagnostics, including the attempted/accepted uplift state and comparable planned/final RB shares. These diagnostics establish whether uplift decisions occurred and whether planned shares were applied. They do not establish that every added symbol produced successful PHY payload, nor do they guarantee higher throughput or fairness. The scheduling code is a project adaptation in the PC2 mmWave MAC; it is not a claim of exact NORI or 5G-LENA algorithm equivalence.
+
+Scheduled RB-symbol occupancy is the scheduler's recorded grant occupancy. It is not equivalent to successful payload utilization, spectrum efficiency, or measured PHY resource use. Legacy DU PRB estimates are shown separately where present.
+
+## Dashboard and screenshots
+
+The web interface provides these views:
+
+| View | Purpose |
 |---|---|
-| ns3-ran | ns3-v2 |
-| Open5GS and traffic | open5gs-v2 |
-| FlexRIC | flexric-v2 |
-| GUI and GUI-Pusher | gui-v2 |
-| GUI-Bridge | bridge-v2 |
+| Observe simulation grid | Current-run topology and lifecycle state; the grid is empty outside a verified running run. |
+| Observe KPIs | Compact live or last-recorded UE/cell KPI cards with freshness and support states. |
+| KPI History | Select a run by recorded start time and inspect run-specific measurements, summaries and time series. |
+| Observe ES | Existing energy-saving xApp controls and charts; unsupported state/baseline measurements remain unverified rather than fabricated. |
+| Slicing | Requested/effective targets, E2 control status, RB budgets, scheduler windows and policy comparisons. |
 
-`release/images.expected.json` contains the owner-approved local immutable IDs.
-`release/images.published.json` and `release/images.published.env`, once generated
-and committed by the publisher, contain verified registry digests. The Compose
-wrapper uses those digest-pinned references when present. InfluxDB reuses its
-existing official digest. Local image IDs/config digests and registry manifest
-digests are not necessarily the same kind of identifier.
+No v2.1 screenshots are included yet. Before publication, capture reviewed idle, active, completed/history and slicing views from the final candidate. Review for internal IP addresses, subscriber identifiers, tokens and other sensitive details.
 
-The baseline host launcher exactly matches the pre-Phase-B Task1 manifest:
-`175bef7c4075b43f87dd81a91fd8bfcbd328462ea039c0c3c0921e276c1f9b94`.
-Only lifecycle/traffic scripts and portable configuration templates are mounted;
-no application source is rebuilt or overlaid. Application provenance is the
-approved immutable image set, not the dirty PC2 source checkout.
+## Runtime KPIs and monitoring
 
-## Maintainer: PC2 image publication only
+The application exposes run-scoped UE and cell records through the pusher, InfluxDB and GUI API. Source measurement time is distinct from wall-clock ingestion progress; freshness is not inferred by comparing simulation time to wall-clock time.
 
-Run these commands from a normal PC2 SSH terminal in this release checkout.
-They do not stop, restart, modify or commit running containers. Do not run
-`start.sh` on PC2.
+| Measurement | Scope and units | Interpretation and limitation |
+|---|---|---|
+| Application UDP RX | UE / flow, packet count and bytes | Receiver-delivered application packets; use per-flow/session counters to validate both UE1 sessions. This is not a radio-layer counter. |
+| PDCP throughput and volume | UE or trace-cell, kbit/s and bytes as labeled | Trace-derived values. Some legacy UE rates cover LCID 3; they are not aggregate application goodput. Cell PDCP trace volume covers the explicitly observed data bearers and trace-cell ownership. |
+| PDCP delay | UE or packet-count-weighted cell statistic; source units are explicitly labeled (UE source uses 0.1 ms units) | PDCP-layer delay, not end-to-end application latency. Cell aggregation uses measured delay sums and packet counts. |
+| Serving UE SINR | UE in dB; per-cell median with population and window metadata | Cell display is a median over valid serving-UE samples associated with that mmWave cell; it is not an intrinsic cell SINR. |
+| RRC context count | Cell, count | Count of recorded RRC contexts, not a time-averaged active downlink UE metric. |
+| Scheduler RB budget | Cell/slice, RB | Frequency-domain policy budget at a decision time. It is not actual allocation or utilization. |
+| Scheduled occupancy | Cell/slice, RB-symbols and recorded window capacity | Scheduler-grant accounting over a window. Slice attribution and unattributed allocation are preserved; this is not confirmed PHY success or payload utilization. |
+| Legacy DU PRB metrics | Cell or UE according to source schema | DU estimates; not interchangeable with final scheduler RB-symbol occupancy. |
+| Energy-saving state and savings | Not currently supported as verified measured values | The GUI may expose controls, but no authoritative operational cell-state measurement or matched energy baseline is claimed here. |
 
-```bash
-docker login
-python3 scripts/publish_images.py            # read-only ID and tag-absence checks
-python3 scripts/publish_images.py --publish  # tag/push exactly the five approved images
-python3 scripts/validate_release.py
-```
+The history interface separates **Recorded**, **Missing**, **Unsupported** and **Unavailable** states and preserves legitimate zero values. Historical aggregates are computed within the selected run's recorded interval to avoid mixing overlapping UE/cell identifiers between runs. Metric mappings are included in `source/gui/topology-clock/src/http/data_controller.py` and `source/gui/topology-clock/src/templates/chart.html`.
 
-The publisher fails closed on deployed/local ID mismatches, existing target v2
-tags, conflicting local v2 tags, or unknown network/auth errors. It never uses
-`docker build`, `docker commit`, force operations, or v1/final tag writes.
-Publish from one terminal with no other publisher writing these new tags. Docker
-push does not provide an atomic create-only tag operation; the checks cannot
-exclude a concurrent external writer between the final check and push. Registry
-write access must therefore be serialized. If a partial push fails, stop and
-review receipts; a blind retry is intentionally rejected once any v2 tag exists.
+## PC2 runtime validation
 
-After success, commit the two public digest receipt files and push only
-`portable-v2`. Do not create `v2.0.0` yet. Do not upload runtime directories.
+Candidate run summaries and their evidence limitations are recorded in [`docs/validation/pc2-candidate-summary.md`](docs/validation/pc2-candidate-summary.md). The 5-UE and 10-UE observations are not a matched baseline comparison. No throughput improvement is claimed, and these PC2 results do not verify v2.1 on a fresh PC.
+
+## Troubleshooting
+
+| Symptom | Checks |
+|---|---|
+| Dashboard is unavailable | Confirm the GUI container is healthy and port 8000 is available on loopback. Inspect the GUI service logs. The current Compose file uses host networking. |
+| Dashboard loads but no simulation is running | This is expected after infrastructure startup. `scripts/run-v2.1.sh` creates `ns3-ran` but does not run the scenario. Use **Start New** in the GUI. |
+| Start New cannot launch the RAN | Confirm Open5GS health, FlexRIC startup, the Created state of `ns3-ran`, writable lifecycle/log/telemetry mounts, and the GUI's Docker socket access. Do not manually run the scenario entrypoint around the GUI launch gate. |
+| No downlink receiver packets | Check PDU-session setup, route readiness, selected flow/port configuration, demo-traffic enablement and run-scoped UE receiver output. Distinguish generator readiness from simulation time; ten simulated seconds may take longer than ten wall-clock seconds. |
+| Slice ACK appears but budget does not change | Check the E2 control result, scheduler-observed target logs and subsequent per-cell `SLICE-SNAPSHOT` records separately. The ACK alone is not enforcement evidence. |
+| KPI shows stale/missing/unsupported | Check the selected run, source timestamp, wall-clock ingestion progress, telemetry file presence and metric support state. A missing sample is not a measured zero. |
+| Compose reports missing configuration | Provision local Open5GS environment/subscriber data and any required runtime files. Never copy live credentials into a public example. |
+| Candidate run differs from a reference run | Compare image identity, cells, UEs, radio settings, random seed/run, traffic rate/packet size/flows/duration, slice policy and measured interval before attributing a difference to scheduling. |
+
+Useful references in this package include [`docs/`](docs/) and [`compose.portable-v2.1.yaml`](compose.portable-v2.1.yaml). Internal audit reports and raw/restricted runtime evidence are intentionally excluded.
+
+## Documentation and release notes
+
+| Document | Contents |
+|---|---|
+| [`docs/BUILD-NOTES.md`](docs/BUILD-NOTES.md) | Pull-only installation boundary and source-build limitations. |
+| [`docs/IMAGE-MAPPING.md`](docs/IMAGE-MAPPING.md) | Proposed image tags and verification requirements. |
+| [`docs/LICENSING.md`](docs/LICENSING.md) | Upstream license/notice inventory. |
+| [`docs/validation/pc2-candidate-summary.md`](docs/validation/pc2-candidate-summary.md) | Candidate evidence summary and provenance limits. |
+| [`docs/PUBLISHING-CHECKLIST.md`](docs/PUBLISHING-CHECKLIST.md) | Guarded future branch/image publication steps. |
+
+The release changelog and manifest are included as candidate artifacts. Image identifiers, registry digests, screenshots and fresh-PC results remain pending. Identify v2.1 as recommended/latest only after published images pass a clean-PC installation and acceptance run.
+
+## Upstream acknowledgment, licensing and contact
+
+This project extends the [ns-O-RAN-flexric project](https://github.com/Orange-OpenSource/ns-O-RAN-flexric) and incorporates upstream ns-3/mmWave and FlexRIC components. Please consult each vendored source archive and component's license and notices before redistribution. The current checkout does not contain a single root-level license file that unambiguously licenses the complete combined distribution; no project-wide license is asserted here. Before publishing source or images, include the applicable notices and resolve the top-level project licensing decision.
+
+The scheduling work is a PC2 project adaptation. References to [NORI](https://github.com/lasseufpa/nori) and [5G-LENA](https://gitlab.com/cttc-lena/nr) describe technical comparison sources, not authorship or code provenance for this simulator.
+
+For project questions, use the [existing GitHub repository](https://github.com/shakirul6996/oran-portable-slicing) and its issue tracker. The repository URL is retained; v2.1 is intended to be a separate release branch/release, subject to branch and release checks below.
+
+## v2.1 publication and fresh-PC checklist
+
+Before publishing, complete and record each item:
+
+1. **Verify Git state and branch names.** Query local and remote branches, confirm the current clean release worktree, then prepare `portable-v2.1` as a separate branch. Preserve `main`, the existing portable branch and `portable-v2` without rewriting or merging into them. The current local checkout is dirty and the remote branch listing could not be verified during README preparation; no release branch was created here.
+2. **Review release contents.** Include only reviewed source and documentation. Exclude credentials, private subscriber/authentication data, environment files, raw runtime logs, private telemetry, Docker snapshots and `audit/.../restricted/` evidence.
+3. **Resolve license and source artifacts.** Add appropriate upstream notices and a clear top-level license decision. Confirm that a fresh clone has every distributable source/dependency artifact or a documented, hash-verified acquisition process.
+4. **Finalize image references.** Verify that the proposed names in `docs/IMAGE-MAPPING.md` are available, record immutable digests/platforms, and confirm GUI/Bridge/Pusher share one image digest. Do not overwrite existing tags.
+5. **Publish a pull-only Compose package.** Confirm it has no local `build:` requirement, uses the published image digests/tags, documents safe environment-template creation, preserves persistent volumes, and starts infrastructure without automatically executing ns-3.
+6. **Validate on a separate PC.** Clone the unchanged repository URL and use only the published v2.1 image package. Verify infrastructure startup, idle grid, GUI Start/Stop/Reset, normal completion, a 5-UE and a 10-UE run, Open5GS registration and sessions, N2/N3 traffic, E2/KPM/RC evidence, KPI history/freshness, slice accounting, and rollback.
+7. **Publish and update status.** Only after acceptance, publish the separate GitHub v2.1 release/branch and Docker Hub tags, record image digests and checksums, add the changelog and clean-PC results, then mark v2.1 recommended/latest stable.
+
+The release-specific commands, image identifiers, screenshots and fresh-PC results remain to be verified. The existing `portable-v2` branch and its published-paper reference must remain unchanged.

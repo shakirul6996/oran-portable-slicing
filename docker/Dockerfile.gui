@@ -1,0 +1,16 @@
+FROM python@sha256:65bd3d9f1d7fa268dd1909973ba7eb4bdf41f6dcf2cfbe76ba9528b170f3fd79
+ENV SOURCE_DATE_EPOCH=1793923200
+COPY locks /recipe/locks
+COPY build-support /recipe/build-support
+COPY gui-final /recipe/gui-final
+COPY stage-b-kpi/app /recipe/stage-b-kpi/app
+COPY repairs/topology-clock/app /recipe/repairs/topology-clock/app
+COPY vendor/chart.umd.js vendor/chartjs-plugin-datalabels.min.js vendor/*.woff2 vendor/*LICENSE* /recipe/vendor/
+COPY vendor/gui-wheels /recipe/vendor/gui-wheels
+RUN --network=none python -c 'import sys; sys.path.insert(0,"/recipe/build-support"); from verify_inputs import verify; verify(groups=["gui"])' \
+ && python /recipe/build-support/prepare_sources.py gui /app \
+ && pip install --no-index --find-links=/recipe/vendor/gui-wheels --require-hashes -r /recipe/locks/gui-python.lock \
+ && pip check
+WORKDIR /app
+EXPOSE 8000
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

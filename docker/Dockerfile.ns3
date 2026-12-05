@@ -1,0 +1,41 @@
+FROM ubuntu@sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214
+ENV SOURCE_DATE_EPOCH=1793923200
+ENV DEBIAN_FRONTEND=noninteractive PORTABLE_IMAGE_BUILD=1
+COPY build-support/bootstrap-ca.pem /etc/ssl/certs/ca-certificates.crt
+COPY build-support/apt-snapshot.sh /recipe/build-support/apt-snapshot.sh
+COPY locks/apt-ns3.txt /recipe/locks/apt-ns3.txt
+RUN sh /recipe/build-support/apt-snapshot.sh focal \
+ && apt-get update \
+ && xargs -r apt-get install -y --no-install-recommends < /recipe/locks/apt-ns3.txt \
+ && dpkg-query -W > /recipe/installed-packages.txt \
+ && rm -rf /var/lib/apt/lists/*
+COPY locks /recipe/locks
+COPY build-support /recipe/build-support
+
+ARG BUILD_JOBS=2
+ENV CC=gcc-10 CXX=g++-10
+COPY source/e2sim-kpmv3-working.tar.gz source/ns3-mmwave-working.tar.gz /recipe/source/
+COPY source/ns3-updates /recipe/source/ns3-updates
+COPY source/ns3-build /recipe/source/ns3-build
+COPY repairs/topology-clock/ns3 /recipe/repairs/topology-clock/ns3
+RUN python3 /recipe/build-support/prepare_sources.py e2sim /opt/e2sim-kpmv3 \
+ && python3 /recipe/build-support/prepare_sources.py ns3 /opt/ns3
+RUN --network=none cmake -S /opt/e2sim-kpmv3/e2sim -B /opt/e2sim-kpmv3/e2sim/build \
+      -DDEV_PKG=1 -DLOG_LEVEL=2 -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_INSTALL_LIBDIR=lib \
+ && cmake --build /opt/e2sim-kpmv3/e2sim/build --target package --parallel ${BUILD_JOBS} \
+ && dpkg --install /opt/e2sim-kpmv3/e2sim/build/e2sim-dev_*_amd64.deb \
+ && dpkg-query -W > /recipe/installed-packages.txt \
+ && ldconfig \
+ && test -f /usr/local/include/e2sim/E2SM-KPM-RANfunction-Description.h \
+ && test -f /usr/local/include/e2sim/E2SM-RC-RANFunctionDefinition.h \
+ && test -f /usr/local/lib/libe2sim.a
+RUN useradd --uid 1000 --create-home oran && chown -R oran:oran /opt/ns3
+USER oran
+ENV USER=oran
+WORKDIR /opt/ns3
+RUN --network=none ./ns3 configure --disable-examples --disable-tests -- -DCMAKE_CXX_STANDARD=20 \
+ && cmake --build cmake-cache --target scratch_scenario-zero-slicing --parallel ${BUILD_JOBS} \
+ && nm -D --defined-only cmake-cache/ngap-codec/libngapcodec.so | grep ngap_codec_encode_pdu_session_resource_setup_response \
+ && test -n "$(find build/scratch -maxdepth 1 -type f -name '*scenario-zero-slicing*' -perm -111 -print -quit)"
+ENV ORAN_RAN_IP=10.77.0.10 ORAN_AMF_IP=10.77.0.2 ORAN_CORE_IP=10.77.0.2
+CMD ["bash"]

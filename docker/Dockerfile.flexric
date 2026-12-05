@@ -1,0 +1,62 @@
+FROM ubuntu@sha256:076e7bf82319619f28dd0aa9c02ab34b055ad37100395b4f49a2ffba04fb5e11
+ENV SOURCE_DATE_EPOCH=1793923200
+ENV DEBIAN_FRONTEND=noninteractive PORTABLE_IMAGE_BUILD=1
+COPY build-support/bootstrap-ca.pem /etc/ssl/certs/ca-certificates.crt
+COPY build-support/apt-snapshot.sh /recipe/build-support/apt-snapshot.sh
+COPY locks/apt-flexric.txt /recipe/locks/apt-flexric.txt
+RUN sh /recipe/build-support/apt-snapshot.sh jammy \
+ && apt-get update \
+ && xargs -r apt-get install -y --no-install-recommends < /recipe/locks/apt-flexric.txt \
+ && dpkg-query -W > /recipe/installed-packages.txt \
+ && rm -rf /var/lib/apt/lists/*
+COPY locks /recipe/locks
+COPY build-support /recipe/build-support
+
+ARG BUILD_JOBS=2
+ENV CC=gcc-10 CXX=g++-10
+COPY source/flexric-working.tar.gz /recipe/source/
+COPY xapp /recipe/xapp
+RUN python3 /recipe/build-support/prepare_sources.py flexric /opt/flexric
+WORKDIR /opt/flexric
+RUN --network=none cmake -S . -B build \
+      -DCMAKE_BUILD_TYPE=Debug -DXAPP_MULTILANGUAGE=OFF \
+      -DE2AP_VERSION=E2AP_V1 \
+      -DKPM_VERSION=KPM_V3_00 \
+      -DE2AP_ENCODING=ASN \
+      -DSM_ENCODING_KPM=ASN \
+      -DSM_ENCODING_RC=ASN \
+ && cmake --build build \
+      --target \
+        nearRT-RIC \
+        xapp_rc_handover_ctrl \
+        mac_sm \
+        rlc_sm \
+        pdcp_sm \
+        slice_sm \
+        tc_sm \
+        gtp_sm \
+        kpm_sm \
+        rc_sm \
+      --parallel ${BUILD_JOBS} \
+ && mkdir -p /usr/local/lib/flexric \
+ && find build/src/sm \
+      -type f \
+      -name 'lib*_sm.so' \
+      -exec cp -v {} /usr/local/lib/flexric/ \; \
+ && for f in \
+      libkpm_sm.so \
+      libpdcp_sm.so \
+      librc_sm.so \
+      libmac_sm.so \
+      libtc_sm.so \
+      librlc_sm.so \
+      libslice_sm.so \
+      libgtp_sm.so; \
+    do \
+      test -f "/usr/local/lib/flexric/$f" || \
+      { echo "[FAIL] missing $f"; exit 1; }; \
+    done
+
+COPY config/flexric.conf /usr/local/etc/flexric/flexric.conf
+
+CMD ["stdbuf", "-o0", "-e0", "/opt/flexric/build/examples/ric/nearRT-RIC"]

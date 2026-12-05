@@ -27,9 +27,10 @@ def disarm(kind):
     (DIRECTORY / f'{kind}-request.json').unlink(missing_ok=True)
 
 
-def arm(kind, container_id):
+def arm(kind, container_id, **metadata):
     request = {'container_id': container_id[:12], 'run_id': uuid.uuid4().hex,
                'requested_at': time.time()}
+    request.update(metadata)
     write(kind, dict(request, state='armed'))
     write(kind, request, 'request')
     return request

@@ -34,7 +34,9 @@ def launch(kind, program, container_id=None):
 
     previous = {sig: signal.signal(sig, stop) for sig in (signal.SIGTERM, signal.SIGINT)}
     try:
-        child = subprocess.Popen(program, start_new_session=True)
+        environment = dict(os.environ, PC2_LIFECYCLE_RUN_ID=request['run_id'],
+                           PC2_CONFIGURATION_SHA256=request.get('configuration_sha256', ''))
+        child = subprocess.Popen(program, start_new_session=True, env=environment)
         if stopped:
             stop(signal.SIGTERM, None)
         result = child.wait()

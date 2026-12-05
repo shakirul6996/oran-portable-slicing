@@ -1,0 +1,2398 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ns-O-RAN-FlexRIC + Open5GS Dashboard</title>
+    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+    <script src="/static/vendor/chart.umd.js"></script>
+    <script src="/static/vendor/chartjs-plugin-datalabels.min.js"></script>
+    <style>
+
+@font-face {font-family:Roboto;font-weight:300;src:url('/static/vendor/roboto-300.woff2') format('woff2');font-display:swap}
+@font-face {font-family:Roboto;font-weight:400;src:url('/static/vendor/roboto-400.woff2') format('woff2');font-display:swap}
+@font-face {font-family:Roboto;font-weight:700;src:url('/static/vendor/roboto-700.woff2') format('woff2');font-display:swap}
+:root {color-scheme:light;--page-bg:#f3f6fa;--card-bg:#fff;--text:#172b4d;--muted:#52647c;--border:#dce4ee;--blue:#245fc6;--green:#15803d;--orange:#a65c00;--red:#b42318;--violet:#6d28d9}
+* {box-sizing:border-box}
+html,body {margin:0;width:100%;min-height:100%;font-family:Roboto,Arial,sans-serif;background:var(--page-bg);color:var(--text);font-size:14px;line-height:1.5}
+body {overflow-wrap:anywhere}
+button,input,select,textarea {font:inherit}
+button {min-height:36px;padding:7px 13px;border:1px solid #cbd7e6;border-radius:7px;background:#fff;color:var(--text);cursor:pointer;line-height:1.4;white-space:normal}
+button:hover:not(:disabled) {background:#eef4ff;border-color:#8aabd9}
+button:disabled {cursor:not-allowed;opacity:.55}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible {outline:3px solid #93b9ff;outline-offset:2px}
+input,select,textarea {min-width:0;max-width:100%;padding:7px 9px;border:1px solid #c5d1df;border-radius:6px;background:#fff;color:var(--text)}
+input:disabled,select:disabled {background:#eef2f6!important;color:#66768b}
+input[type=checkbox] {width:17px!important;height:17px;min-height:0;transform:none!important;flex:0 0 auto;accent-color:var(--blue)}
+h2,h3,h4,p {margin-top:0} h2 {font-size:18px} h3 {font-size:16px} h4 {font-size:14px}
+pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px} canvas {max-width:100%}
+#main-container {width:100%;max-width:1920px;margin:auto;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+#experiment-header {display:flex;flex-direction:column;gap:14px}
+.experiment-title h2 {margin:0 0 2px;font-size:22px;font-weight:700;letter-spacing:-.4px}
+.experiment-title span,.section-note,.configuration-heading p {color:var(--muted);font-size:12px}
+.status-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.status-card {min-width:0;background:#fff;border:1px solid var(--border);border-radius:10px;padding:13px 15px;box-shadow:0 2px 5px #23395b05}
+.status-card-title {font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.status-main {display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:16px;font-weight:700;min-width:0}
+.status-sub {margin-top:4px;font-size:12px;color:var(--muted)}
+.status-dot {width:9px;height:9px;border-radius:50%;background:#94a3b8;flex:0 0 auto}
+.status-dot.ok {background:var(--green)} .status-dot.warn {background:var(--orange)} .status-dot.bad {background:var(--red)}
+#cell-off-badge {font-size:11px;background:#edf2f7;border-radius:4px;padding:2px 6px;color:var(--muted)}
+#form-buttons {display:flex;gap:8px;flex-wrap:wrap}
+#form-container {display:none;background:#fff;border:1px solid var(--border);border-radius:10px;padding:18px;max-height:65vh;overflow:auto}
+.configuration-heading h2 {margin-bottom:3px}.configuration-heading p {margin-bottom:14px}
+#simulationForm {display:flex;flex-direction:column;gap:16px;min-width:0}
+.config-sections {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;min-width:0}
+.config-section {min-width:0;margin:0;padding:13px;border:1px solid var(--border);border-radius:8px;background:#fcfdff}
+.config-section legend {padding:0 5px;font-size:13px;font-weight:700;color:#263e60}
+.config-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.config-field {display:flex;flex-direction:column;min-width:0;gap:5px}
+#simulationForm .config-field label {font-size:12px;line-height:1.4;min-height:2.8em;font-weight:700;text-align:left!important;width:auto!important;margin:0!important}
+#simulationForm .config-field input,#simulationForm .config-field select {width:100%;min-height:35px;box-sizing:border-box;flex:initial!important}
+#simulationForm .checkbox-field {justify-content:flex-end;align-items:flex-start}
+.section-note {margin:0 0 12px;line-height:1.4}
+.run-actions,.energy-actions {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#simulationForm button {width:auto;max-width:100%;font-size:13px;padding:7px 14px}
+#start_button {background:var(--blue);border-color:var(--blue);color:#fff}
+#stop_button {color:var(--red);background:#fff;border-color:#e9c5c2}
+.energy-actions button {background:#fff!important;color:var(--text)!important}
+.run-status-area {padding:11px 13px;background:#f4f7fb;border:1px solid var(--border);border-radius:7px;min-width:0}
+.status-caption {display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:4px}
+#status_label,#simid_label,#label_between_status_and_simid {font-size:13px;color:var(--text)!important;text-align:left!important;white-space:normal;overflow-wrap:anywhere}
+#warning_label {display:block;font-size:12px;color:#92400e;margin-top:3px}
+#tab-container {display:flex;flex-wrap:wrap;gap:4px;border:1px solid var(--border);border-radius:9px;padding:5px;background:#e9eef5}
+.tab-button {flex:1 1 130px;margin:0;padding:8px 12px;background:transparent;border-color:transparent;font-size:13px;font-weight:700;color:var(--muted)}
+.tab-button.active {background:#fff;color:var(--blue);border-color:#d7e3f2;box-shadow:0 1px 3px #243c5b0a}
+.tab-content {display:none;min-width:0;background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px;box-shadow:0 2px 8px #23395b05}
+.tab-content.active {display:flex;flex-direction:column;gap:12px}
+/* Legacy tab handlers set display inline; inactive live grid must remain hidden. */
+#chart-content:not(.active) {display:none!important}
+#chart-content {min-width:0;min-height:420px;gap:8px}
+#grid-lifecycle-status {margin:0;color:var(--muted);font-size:13px;line-height:1.5;flex-shrink:0;white-space:normal}
+.live-grid-plot {position:relative;width:100%;height:clamp(300px,55vh,680px);min-height:300px;min-width:0;flex:none}
+#chart-content canvas {width:100%!important;height:100%!important;max-height:none}
+.custom-legend {display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);min-width:0}
+.custom-legend.horizontal,.custom-legend.vertical {display:flex;flex-wrap:wrap;gap:8px}
+.legend-item {display:flex;align-items:center;gap:6px;margin:0}.legend-color-box {width:12px;height:12px;flex-shrink:0;border-radius:3px}.legend-text {font-size:12px}
+.data-container {display:flex;flex-wrap:wrap;gap:16px;min-width:0;align-items:flex-start}
+.data-section {flex:1 1 340px;min-width:0;max-width:100%}.data-section h3 {margin-bottom:10px}
+.scrollable-data {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;max-height:65vh;overflow:auto;align-content:start;min-width:0;padding:2px 4px 4px 0}
+.object-box {min-width:0;max-width:100%;padding:13px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.object-box p {margin:5px 0}.object-box h3,.object-box h4 {margin-bottom:8px}.object-box input {max-width:100%}
+.value {color:var(--blue);font-weight:700;font-variant-numeric:tabular-nums}
+#compact-kpi-status {font-size:12px;color:var(--muted)}
+#history-content {max-height:80vh;overflow:auto}#phase2-history {width:100%;min-width:0;padding:0}
+#phase2-history h2,#phase2-history h3 {text-align:left}.history-chart {position:relative;height:300px;width:100%;min-width:0}
+.history-table {max-width:100%;max-height:420px;overflow:auto}table {width:100%;border-collapse:collapse;font-size:12px}th,td {padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}th {background:#f4f7fb;color:var(--muted);font-weight:700}td {font-variant-numeric:tabular-nums}
+#slicing-content {overflow:auto;max-height:80vh}#slicing-content .object-box {overflow:auto}#slicing-content select {max-width:100%;margin:4px 0}#slicing-content p[style*="color:#aaa"] {color:var(--muted)!important}
+.es-container {display:flex;flex-wrap:wrap;gap:16px;min-width:0}.es_charts_left {flex:3 1 480px;min-width:0;display:flex;flex-direction:column;gap:14px}.es_charts_right {flex:1 1 220px;min-width:0;height:400px;position:relative}.es_subchart_div {position:relative;min-width:0;height:240px;padding:8px;border:1px solid var(--border);border-radius:8px}
+#es-content .es_charts_left label {font-size:12px!important;color:var(--muted)!important;font-weight:400!important}
+#frameContainer {min-width:0;max-width:100%}.container {max-height:65vh;overflow:auto;background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px}.hidden {display:none}
+.row-container,.button-row-get,.put-row,.button-row,.label-row,.input-row,.textarea-row {display:flex;flex-wrap:wrap;gap:8px;min-width:0;align-items:center}.input-row {flex:1 1 180px}.input-row input {width:100%}.textarea-row textarea,textarea {width:100%;min-height:100px}.response-frame {padding:12px;border:1px solid var(--border);border-radius:7px;background:#f6f8fb;max-width:100%;overflow:auto}
+@media (max-width:1200px) {.config-sections {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px) { #main-container {padding:12px;gap:12px}.experiment-title h2 {font-size:19px}.status-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.status-card {padding:11px}.status-main {font-size:14px}.config-sections {grid-template-columns:1fr}#form-container,.tab-content {padding:12px}.tab-button {flex-basis:140px}.data-section {flex-basis:100%}.live-grid-plot {height:360px}}
+@media (max-width:400px) {.config-fields {grid-template-columns:1fr}.status-grid {grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<div id="main-container">
+
+    <div id="experiment-header">
+        <div class="experiment-title">
+            <h2>ns-O-RAN-FlexRIC + Open5GS Dashboard</h2>
+            <span>Integrated RAN · Near-RT RIC · 5G Core · Energy Saving</span>
+        </div>
+
+        <div class="status-grid">
+            <div class="status-card">
+                <div class="status-card-title">Open5GS 5GC</div>
+                <div class="status-main">
+                    <span class="status-dot" id="core-dot"></span>
+                    <span id="core-status">Waiting</span>
+                </div>
+                <div class="status-sub" id="core-detail">
+                    Waiting for core telemetry
+                </div>
+            </div>
+
+            <div class="status-card">
+                <div class="status-card-title">N2 / NGAP</div>
+                <div class="status-main">
+                    <span class="status-dot" id="n2-dot"></span>
+                    <span id="n2-status">Waiting</span>
+                </div>
+                <div class="status-sub">
+                    gNB ↔ AMF · SCTP / NGAP
+                </div>
+            </div>
+
+            <div class="status-card">
+                <div class="status-card-title">N3 / GTP-U</div>
+                <div class="status-main">
+                    <span class="status-dot" id="n3-dot"></span>
+                    <span id="n3-status">Waiting</span>
+                </div>
+                <div class="status-sub">
+                    gNB ↔ UPF · User Plane
+                </div>
+            </div>
+
+            <div class="status-card">
+                <div class="status-card-title">Energy Saving</div>
+                <div class="status-main">
+                    <span id="energy-saving-value">--</span>
+                    <span id="cell-off-badge">Monitoring</span>
+                </div>
+                <div class="status-sub" id="energy-detail">
+                    Waiting for ES telemetry
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="form-buttons">
+        <button id="form-toggle-button" type="button" aria-controls="form-container">Show simulation setup</button>
+        <button id="toggleButton">Show A1 policy manager</button>
+    </div>
+    <div id="form-container" role="region" aria-label="Simulation configuration">
+        <form id="simulationForm">
+<div class="configuration-heading"><h2>Simulation configuration</h2><p>Configure the next run. Measurements and associations come from simulator telemetry.</p></div>
+<div class="config-sections"><fieldset class="config-section"><legend>Network topology</legend><p class="section-note">Uniform-disc initial positions · outdoor random walk at 2–4 m/s.</p><div class="config-fields"><div class="config-field"><label for="N_MmWaveEnbNodes">gNB count</label><input type="number" id="N_MmWaveEnbNodes" name="N_MmWaveEnbNodes" value="3"></div><div class="config-field"><label for="N_Ues">UE count</label><input type="number" id="N_Ues" name="N_Ues" value="5"></div><div class="config-field"><label for="IntersideDistanceCells">gNB constellation radius (m)</label><input type="number" id="IntersideDistanceCells" name="IntersideDistanceCells" value="600" min="1" step="any"></div><div class="config-field"><label for="IntersideDistanceUEs">UE initial disc radius (m)</label><input type="number" id="IntersideDistanceUEs" name="IntersideDistanceUEs" value="500" min="1" max="2000" step="any"></div></div></fieldset><fieldset class="config-section"><legend>Radio</legend><div class="config-fields"><div class="config-field"><label for="CenterFrequency">Carrier frequency (Hz)</label><input type="number" id="CenterFrequency" name="CenterFrequency" value="3.5e9" step=""></div><div class="config-field"><label for="Bandwidth">Bandwidth (Hz)</label><input type="number" id="Bandwidth" name="Bandwidth" value="20e6" step=""></div><div class="config-field"><label for="hoSinrDifference">Handover SINR difference (dB)</label><input type="number" id="hoSinrDifference" name="hoSinrDifference" value="3" step=""></div><div class="config-field"><label for="indicationPeriodicity">Indication period (s)</label><input type="number" id="indicationPeriodicity" name="indicationPeriodicity" value="0.1" step=""></div></div></fieldset><fieldset class="config-section"><legend>E2 / FlexRIC</legend><div class="config-fields"><div class="config-field checkbox-field"><label for="flexric">Connect to FlexRIC</label><input type="checkbox" id="flexric" name="flexric" value="true"
+                               style="transform: scale(1.5); margin-left: 0;"></div><div class="config-field"><label for="e2TermIp">E2 endpoint (IP address)</label><input type="text" id="e2TermIp" name="e2TermIp" value="127.0.0.1" disabled
+                               style="flex: 1; background-color: lightgray;"></div><div class="config-field"><label for="KPM_E2functionID">KPM function ID</label><input type="number" id="KPM_E2functionID" name="KPM_E2functionID" value="2"></div><div class="config-field"><label for="RC_E2functionID">RC function ID</label><input type="number" id="RC_E2functionID" name="RC_E2functionID" value="3"></div></div></fieldset><fieldset class="config-section"><legend>Execution</legend><div class="config-fields"><div class="config-field"><label for="simTime">Simulation duration (s)</label><input type="number" id="simTime" name="simTime" value="10"></div><div class="config-field"><label for="scenario">Scenario</label><select id="scenario" name="scenario" onchange="setFlags()"></select></div><div class="config-field checkbox-field"><label for="flags">Scenario flags</label><input type="checkbox" id="flags" name="flags" value="true" style="transform: scale(1.5); margin-left: 0;"></div><div class="config-field"><label for="RngSeed">Random seed (blank: default)</label><input type="number" id="RngSeed" name="RngSeed" min="1" max="4294944442"></div><div class="config-field"><label for="RngRun">Random run (blank: default)</label><input type="number" id="RngRun" name="RngRun" min="1" max="2147483647"></div></div></fieldset><fieldset class="config-section"><legend>Downlink workload</legend><div class="config-fields"><div class="config-field"><label for="DL_KBPS">Per-flow payload rate (kbit/s)</label><input type="number" name="DL_KBPS" id="DL_KBPS" value="256" min="0.001" max="10000" step="any"></div><div class="config-field"><label for="DL_PACKET_SIZE">UDP payload (bytes, includes SeqTs header)</label><input type="number" name="DL_PACKET_SIZE" id="DL_PACKET_SIZE" value="1200" min="12" max="1400"></div><div class="config-field"><label for="DL_FLOW_COUNT">Flows (blank: N+1, both UE1 sessions)</label><input type="number" name="DL_FLOW_COUNT" id="DL_FLOW_COUNT" min="2" max="11"></div><div class="config-field"><label for="DL_DURATION">Traffic duration (sim s; blank: receiver interval)</label><input type="number" name="DL_DURATION" id="DL_DURATION" min="0.001" max="1000" step="any"></div><div class="config-field"><label for="DL_OFFERED_LOAD_KBPS">Aggregate payload rate (kbit/s; optional override)</label><input type="number" name="DL_OFFERED_LOAD_KBPS" id="DL_OFFERED_LOAD_KBPS" min="0.001" max="110000" step="any"></div></div></fieldset><fieldset class="config-section"><legend>Energy controls</legend><p class="section-note">Existing ES xApp controls</p><p>ES status: <span id="es_status_label">Unverified</span></p><div class="energy-actions"><button type="button" onclick="startEs()" style="background-color: green" id="set_es_button">Turn ES xApp
+                on
+            </button><button type="button" onclick="stopEs()" style="background-color: olive" id="set_es_button">Turn ES xApp
+                off
+            </button></div></fieldset></div><div class="run-actions"><button type="button" onclick="sendForm('/start_simulation')" id="start_button">Start new</button><button type="button" onclick="stopSim('/stop_simulation')" id="stop_button" disabled>Stop</button><button type="button" onclick="resetSim('/reset_simulation')" id="reset_button">Reset</button></div><div class="run-status-area" role="status" aria-live="polite"><span class="status-caption">Simulation status</span><div><label id="status_label" style="text-align: center">Simulation inactive</label><label id="label_between_status_and_simid"></label><label id="simid_label" style="text-align: center; color: white"></label></div><label id="warning_label"></label></div>
+<!--<div>
+                <label for="N_LteEnbNodes">N_LteEnbNodes:</label>
+                <input type="number" id="N_LteEnbNodes" name="N_LteEnbNodes" value="1">
+            </div> --><!--<div>
+                <label for="N_AntennasMcUe">N_AntennasMcUe:</label>
+                <input type="number" id="N_AntennasMcUe" name="N_AntennasMcUe" value="">
+            </div>
+            <div>
+                <label for="N_AntennasMmWave">N_AntennasMmWave:</label>
+                <input type="number" id="N_AntennasMmWave" name="N_AntennasMmWave" value="">
+            </div> -->
+</form>
+    </div>
+    <div id="frameContainer" class="hidden">
+        <div class="container">
+            <!-- GET Inputs and Buttons Row -->
+            <div class="row-container">
+                <div class="label-row">
+                    <label for="param1">policy_type_id:</label>
+                </div>
+                <div class="input-row">
+                    <input id="param1" placeholder="Enter policy_type_id to fetch or create:"/>
+                </div>
+                <div class="label-row">
+                    <label for="param2">policy_instance_id:</label>
+                </div>
+                <div class="input-row">
+                    <input id="param2" placeholder="Enter policy_instance_id to fetch or create:"/>
+                </div>
+            </div>
+            <div class="button-row-get">
+                <button id="fetchData1" class="blue-button">GET policy_type_id list</button>
+                <button id="fetchData2" class="blue-button">GET JSON body of policy_type_id from "policy_type_id:"
+                    field
+                </button>
+                <button id="fetchData3" class="blue-button">GET policy_instance_id list</button>
+                <button id="fetchData4" class="blue-button">GET JSON body of policy_instance_id from "policy_instance_id
+                    id:" field
+                </button>
+            </div>
+
+            <!-- GET Response Frames Row -->
+            <div class="frame-row">
+                <div id="response1" class="response-frame">Return current policy_type_id list.</div>
+                <div id="response2" class="response-frame">Return JSON body of chosen policy_type_id.<br>
+                    "policy_type_id:" must be fulfilled.
+                </div>
+                <div id="response3" class="response-frame">Return current policy_instance_id list.<br> "policy_type_id:"
+                    must be fulfilled.
+                </div>
+                <div id="response4" class="response-frame">Return JSON body of chosen policy_instance_id. <br>
+                    "policy_type_id:" and "policy_instance_id:" must be fulfilled.
+                </div>
+            </div>
+            <div class="put-row">
+                <textarea id="putJson1" placeholder="Enter JSON payload for new policy_type_id creation:"></textarea>
+                <textarea id="putJson2"
+                          placeholder="Enter JSON payload for new policy_instance_id creation:"></textarea>
+            </div>
+
+            <!-- PUT Rows -->
+            <div class="button-row-post">
+                <button id="sendPut1">PUT policy_type_id (with id from field "policy_type_id:" and JSON body inputed
+                    above)
+                </button>
+                <button id="sendPut2">PUT policy_instance_id (with id from field "policy_instance_id:" and JSON body
+                    inputed above)
+                </button>
+            </div>
+            <div class="frame-row">
+                <div id="putResponse1" class="response-frame">
+                    <span style="color: orange;">Example policy_type_id JSON payload: </span><br>
+                    <pre>
+{
+    "name": "es_policy",
+    "description": "Simplified - O-RAN standard Energy saving policy",
+    "policy_type_id": 10000,
+    "create_schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+            "cellID": {
+                "type": "integer",
+                "default": 0
+            },
+            "ES_State": {
+                "type": "bool",
+                "default": false
+            }
+        },
+        "additionalProperties": false
+    }
+}
+    </pre>
+                </div>
+                <div id="putResponse2" class="response-frame">
+                    <span style="color: orange;">Example policy_instance_id JSON payload:</span> <br>
+                    <pre>
+    {
+        "cellID": 10,
+        "ES_State": true
+    }
+    </pre>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <div id="tab-container">
+        <button type="button" id="chart-tab" class="tab-button active">Observe simulation grid</button>
+        <button type="button" id="data-tab" class="tab-button">Observe KPIs</button>
+        <button type="button" id="history-tab" class="tab-button">KPI History</button>
+        <button type="button" id="es-tab" class="tab-button">Observe ES</button>
+        <button type="button" id="slicing-tab" class="tab-button">Slicing</button>
+    </div>
+
+    <div id="slicing-content" class="tab-content">
+        <div class="data-container">
+            <div class="data-section">
+                <h3>Runtime Slicing Control</h3>
+
+                <div class="object-box">
+                    <h4>Draft policy request (%) — input, not a recorded policy or allocation</h4>
+
+                    <p>
+                        Slice 1:
+                        <input id="slice1-target"
+                               type="number"
+                               min="30"
+                               max="70"
+                               value="50"
+                               style="width:70px;">
+                        %
+                        <span style="color:#aaa;">(30-70)</span>
+                    </p>
+
+                    <p>
+                        Slice 2:
+                        <input id="slice2-target"
+                               type="number"
+                               min="20"
+                               max="50"
+                               value="30"
+                               style="width:70px;">
+                        %
+                        <span style="color:#aaa;">(20-50)</span>
+                    </p>
+
+                    <p>
+                        Slice 3:
+                        <input id="slice3-target"
+                               type="number"
+                               min="10"
+                               max="30"
+                               value="20"
+                               style="width:70px;">
+                        %
+                        <span style="color:#aaa;">(10-30)</span>
+                    </p>
+
+                    <p>
+                        Total:
+                        <span id="slice-total" class="value">100%</span>
+                    </p>
+
+                    <button id="apply-slice-policy" disabled
+                            type="button"
+                            style="padding:8px 16px; cursor:pointer;">
+                        Apply Policy
+                    </button>
+
+                    <p id="slice-control-message"
+                       style="margin-top:10px; color:#aaa;">
+                        Ready
+                    </p>
+                </div>
+            </div>
+
+            <div class="data-section">
+                <h3>xApp / E2 Status</h3>
+
+                <div class="object-box">
+                    <p>E2 nodes:
+                        <span id="slice-e2-nodes" class="value">--</span>
+                    </p>
+                    <p>Control ACKs:
+                        <span id="slice-acks" class="value">--</span>
+                    </p>
+                    <p>Last policy:
+                        <span id="slice-last-policy" class="value">--</span>
+                    </p>
+                    <p>Status:
+                        <span id="slice-status" class="value">Not applied</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="data-section">
+                <h3>Observed Slice Scheduler Budget</h3>
+                <div class="object-box">
+                    <p>Slice 1 RB budget:
+                        <span id="slice1-budget-rb"
+                              class="value">--</span>
+                    </p>
+
+                    <p>Slice 2 RB budget:
+                        <span id="slice2-budget-rb"
+                              class="value">--</span>
+                    </p>
+
+                    <p>Slice 3 RB budget:
+                        <span id="slice3-budget-rb"
+                              class="value">--</span>
+                    </p>
+
+                    <p>Model capacity (selected cell), RB:
+                        <span id="slice-total-rb"
+                              class="value">--</span>
+                    </p>
+
+                    <p>Intermediate OFDM-symbol quota (unscoped legacy logs; not verified):
+                        <span id="slice-symbol-allocation"
+                              class="value">-- / -- / --</span>
+                    </p>
+
+                    <p style="color:#aaa;">
+                        Per-cell decision budgets; allocation windows shown below. Actual PHY utilization is unavailable.
+                        <label>Run start (KST): <select id="slicing-run"></select></label>
+                        <label>Cell: <select id="slicing-cell"></select></label>
+                        <p id="slicing-run-status"></p>
+                        <label>Budget decision: <select id="slicing-decision"></select></label>
+                        <label>Scheduling window: <select id="slicing-window"></select></label>
+                        <p id="slicing-capacity"></p>
+                        <p id="slicing-diagnostics"></p>
+                        <div style="overflow:auto"><table id="slicing-resources"></table></div>
+                        <p>The latest-request column describes the entire selected run; its submission may postdate the selected budget decision or window. Submission wall time is not simulation time.</p><h4>Requested policy and control evidence</h4><div style="overflow:auto"><table id="slicing-policies"></table></div>
+                        <h4>Scheduler-observed before / after</h4><div style="overflow:auto"><table id="slicing-transitions"></table></div>
+                        <p>Targets are weights, not measured resource fractions. Active demand, inactive-slice reservations, minimums, caps and integer rounding can leave frequency budgets unchanged. Targets may be transient during sequential control updates. No causal improvement or enforcement is inferred from ACKs.</p>
+                        <details><summary>Technical sources, units and raw recorded evidence</summary><pre id="scoped-scheduler" style="white-space:pre-wrap"></pre></details>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="chart-content" class="tab-content active">
+        <p id="grid-lifecycle-status" role="status">Simulation inactive — no live markers</p>
+        <div class="live-grid-plot"><canvas id="myChart"></canvas></div>
+        <div id="chart-legend" class="custom-legend"></div>
+    </div>
+    <div id="data-content" class="tab-content">
+        <div class="data-container">
+            <div class="data-section">
+                <h3>UE Data</h3><p id="compact-kpi-status"></p>
+                <div id="ueSourceData" class="scrollable-data"></div>
+            </div>
+            <div class="data-section">
+                <h3>Cell Data</h3>
+                <div id="cellSourceData" class="scrollable-data"></div>
+            </div>
+        </div>
+    </div>
+    <div id="history-content" class="tab-content"></div>
+    <div id="es-content" class="tab-content">
+        <div class="data-container">
+            <div class="es_charts_left">
+                <div class="es_subchart_div" style="height: 140px">
+                    <canvas id="es-mode-chart"></canvas>
+                </div>
+                <div class="es_subchart_div">
+                    <canvas id="sinr-chart"></canvas>
+                </div>
+                <div class="es_subchart_div">
+                    <canvas id="retx-chart"></canvas>
+                </div>
+                <div class="es_subchart_div">
+                    <canvas id="prb-usage-chart"></canvas>
+                </div>
+                <div style="display: flex; justify-content: center; align-items: center; text-align: center;">
+                    <label style="font-size: 20px; font-weight: bold; color: white;">
+                        Dots on plot represent UEs cell allocation (DOT color = CELL color), line colors represent
+                        unique UEs
+                    </label>
+                </div>
+            </div>
+            <div class="es_charts_right">
+                <canvas id="es_diff"></canvas>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    var defaultScenario = "scratch/scenario-zero-with_parallel_loging.cc";
+    var defaultScenario_nr = "scratch/orange-rf-channel-reconfiguration.cc";
+
+    const host_ns3 = "{{ host_ns3 }}";
+    document.getElementById('flexric').addEventListener('change', function () {
+        var e2TermIpField = document.getElementById('e2TermIp');
+        if (this.checked) {
+            e2TermIpField.disabled = false;
+            e2TermIpField.style.backgroundColor = "";
+        } else {
+            e2TermIpField.disabled = true;
+            e2TermIpField.value = "127.0.0.1";
+            e2TermIpField.style.backgroundColor = "lightgray";
+        }
+    });
+
+
+    var ctx = document.getElementById('myChart').getContext('2d');
+
+    var myChart = new Chart(ctx, {
+        type: 'scatter',
+        data: {
+            datasets: [
+                {
+                    label: 'UEs',
+                    data: [],
+                    backgroundColor: [],
+                    borderWidth: 1,
+                    pointRadius: 6,
+                    pointStyle: 'circle',
+                    datalabels: {
+                        align: 'top',
+                        color: '#ff8c00',
+                        formatter: function (value, context) {
+                            return `UE${value.ue_id}`;
+                        },
+                        offset: 6,
+                        padding: {
+                            bottom: 6
+                        }
+                    }
+                },
+                {
+                    label: 'Cells',
+                    data: [],
+                    backgroundColor: [],
+                    borderWidth: 1,
+                    pointRadius: 10,
+                    pointStyle: 'triangle',
+                    datalabels: {
+                        align: 'top',
+                        color: '#ff4500',
+                        formatter: function (value, context) {
+                            return `C${value.cell_id}`;
+                        },
+                        offset: 12,
+                        padding: {
+                            bottom: 12
+                        }
+                    }
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    type: 'linear',
+                    position: 'bottom',
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.2)'
+                    },
+                    ticks: {
+                        color: '#ff8c00',
+                        callback: function (value) {
+                            return value;
+                        }
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.2)'
+                    },
+                    ticks: {
+                        color: '#ff8c00'
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                },
+                title: {
+                    display: true,
+                    text: 'RIC TaaP Studio',
+                    color: '#ff8c00',
+                    font: {
+                        size: 18
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        title: function (tooltipItems) {
+                            return '';
+                        },
+                        label: function (context) {
+                            const dataset = context.dataset;
+                            const index = context.dataIndex;
+                            const dataPoint = dataset.data[index];
+
+                            let label = dataset.label || '';
+                            if (dataPoint) {
+                                if (dataset.label === 'UEs') {
+                                    label += `\nID: ${dataPoint.ue_id}`;
+                                } else if (dataset.label === 'Cells') {
+                                    label += `\nID: ${dataPoint.cell_id}`;
+                                }
+                                label += `\nX (m): ${dataPoint.x}`;
+                                label += `\nY (m): ${dataPoint.y}`;
+                                label += `\nZ (m): ${dataPoint.z ?? 'Unavailable'}`;
+                                label += `\nSource timestamp (ms): ${dataPoint.source_timestamp_ms ?? 'Unavailable'}`;
+                                label += `\nSimulation time (s): ${dataPoint.sim_time_ns == null ? 'Unavailable' : dataPoint.sim_time_ns / 1e9}`;
+                                if (dataset.label === 'UEs') {
+                                    label += `\nType: ${dataPoint.type}`;
+                                    label += `\nServing cell (RRC): ${dataPoint.MMWave_Cell ?? 'Unverified'}`;
+                                    label += `\nRNTI: ${dataPoint.rnti || 'Unverified'}`;
+                                } else if (dataset.label === 'Cells') {
+                                    label += `\nType: ${dataPoint.type}`;
+                                }
+                            }
+                            return label.split('\n');
+                        }
+                    }
+                },
+                datalabels: {
+                    // Plugin collision handling: retain markers and tooltips even
+                    // when a lower-priority label is hidden in a dense cluster.
+                    display: 'auto',
+                    clamp: true,
+                    clip: false,
+                    font: {size: 11, weight: 'bold'},
+                    backgroundColor: 'rgba(255,255,255,0.85)',
+                    borderRadius: 3,
+                    padding: 2
+                }
+            }
+        },
+        plugins: [ChartDataLabels]
+    });
+
+    const ctx2 = document.getElementById('es_diff').getContext('2d');
+
+
+    const actualEsChart = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+            labels: [],
+            datasets: []
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function (value, index, values) {
+                            return this.getLabelForValue(value).split('\n');
+                        },
+                        maxRotation: 0,
+                        minRotation: 0,
+                        padding: 10,
+                        color: '#FFFFFF',
+                        font: {
+                            size: 10
+                        },
+                    },
+                },
+                y: {
+                    beginAtZero: true
+                },
+            },
+            plugins: {
+                legend: {
+                    display: false
+                },
+                title: {
+                    display: true,
+                    text: 'Cumulative network energy (J)',
+                    color: '#FFFFFF',
+                    font: {
+                        size: 16
+                    },
+                    padding: {
+                        top: 10,
+                        bottom: 10
+                    },
+                    align: 'center'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function (tooltipItem) {
+                            return tooltipItem.raw;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+
+    const ctx3 = document.getElementById('es-mode-chart').getContext('2d');
+    const ctx4 = document.getElementById('sinr-chart').getContext('2d');
+    const ctx5 = document.getElementById('retx-chart').getContext('2d');
+    const ctx6 = document.getElementById('prb-usage-chart').getContext('2d');
+
+    const es_mode_chart = new Chart(ctx3, {
+        type: 'line',
+        data: {
+            labels: Array.from({length: 51}, (_, i) => -50 + i),
+
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'GUI sample index (not simulated seconds)',
+                        color: '#ff8c00',
+                        font: {
+                            size: 14
+                        }
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.2)'
+                    },
+                    ticks: {
+                        color: '#ff8c00'
+                    }
+                },
+                y: {
+                    title: {
+                        display: true,
+                        text: 'ES MODE',
+                        color: '#ff8c00',
+                        font: {
+                            size: 14
+                        }
+                    },
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.2)'
+                    },
+                    min: 0,
+                    max: 1,
+                    ticks: {
+                        stepSize: 1,
+                        color: '#ff8c00'
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: true,
+                    labels: {
+                        color: '#ff8c00'
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function (context) {
+                            return `Cell ${context.dataset.cell_id}: ${context.raw}`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    const sinr_chart = new Chart(ctx4, {
+        type: 'line',
+        data: {
+            labels: Array.from({length: 51}, (_, i) => -50 + i),
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'GUI sample index (not simulated seconds)',
+                        color: '#ff8c00',
+                        font: {
+                            size: 14
+                        }
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.2)'
+                    },
+                    ticks: {
+                        color: '#ff8c00'
+                    }
+                },
+                y: {
+                    title: {
+                        display: true,
+                        text: 'Serving SINR (dB)',
+                        color: '#ff8c00',
+                        font: {
+                            size: 14
+                        }
+                    },
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.2)'
+                    },
+                    ticks: {
+                        color: '#ff8c00'
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: true,
+                    labels: {
+                        color: '#ff8c00'
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function (context) {
+                            return `UE ${context.dataset.ueid}: ${context.raw}`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    const retx_chart = new Chart(ctx5, {
+        type: 'line',
+        data: {
+            labels: Array.from({length: 51}, (_, i) => -50 + i),
+
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'GUI sample index (not simulated seconds)',
+                        color: '#ff8c00',
+                        font: {
+                            size: 14
+                        }
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.2)'
+                    },
+                    ticks: {
+                        color: '#ff8c00'
+                    }
+                },
+                y: {
+                    title: {
+                        display: true,
+                        text: 'RETX',
+                        color: '#ff8c00',
+                        font: {
+                            size: 14
+                        }
+                    },
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.2)'
+                    },
+                    ticks: {
+                        color: '#ff8c00'
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: true,
+                    labels: {
+                        color: '#ff8c00'
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function (context) {
+                            return `UE ${context.dataset.ueid}: ${context.raw}`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    const prb_usage_chart = new Chart(ctx6, {
+        type: 'line',
+        data: {
+            labels: Array.from({length: 51}, (_, i) => -50 + i),
+
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    title: {
+                        display: true,
+                        text: 'GUI sample index (not simulated seconds)',
+                        color: '#ff8c00',
+                        font: {
+                            size: 14
+                        }
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.2)'
+                    },
+                    ticks: {
+                        color: '#ff8c00'
+                    }
+                },
+                y: {
+                    title: {
+                        display: true,
+                        text: 'Scheduled DL RB-symbol occupancy (%)',
+                        color: '#ff8c00',
+                        font: {
+                            size: 14
+                        }
+                    },
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.2)'
+                    },
+                    ticks: {
+                        color: '#ff8c00'
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: true,
+                    labels: {
+                        color: '#ff8c00'
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function (context) {
+                            return `Cell ${context.dataset.cell_id}: ${context.raw}`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    function setFlags() {
+        const select = document.getElementById("scenario");
+        const flags = document.getElementById("flags");
+
+        if (select.value === defaultScenario || select.value === defaultScenario_nr) {
+            flags.checked = true;
+            flags.disabled = false;
+        } else {
+            flags.checked = false;
+            flags.disabled = true;
+        }
+    }
+
+    !function buildScenarioOptions() {
+        const select = document.getElementById("scenario");
+        const flags = document.getElementById("flags");
+
+        let options = [];
+        fetch('/scenarios')
+                   .then(response => response.json())
+                   .then(options => {
+                        for(let i in options ) {
+                            let opt = options[i];
+                            let el = document.createElement("option");
+                            el.textContent = opt;
+                            el.value = opt;
+                            if (opt == defaultScenario) {
+                                el.selected = true;
+                                el.defaultSelected = true;
+                                flags.checked = true;
+                            }
+                            select.appendChild(el);
+                        }
+                   });
+    }();
+
+    let lastPlottedRun = null;
+
+    // RUN_GRID_GUARD_BEGIN
+    let gridEpoch = 0, gridIssued = 0, gridApplied = 0, gridVersion = 0;
+    let gridActionPending = false;
+    function clearLiveGrid() {
+        for (const dataset of myChart.data.datasets) dataset.data = [];
+        myChart.update();
+        const legend = document.getElementById('chart-legend');
+        if (legend) legend.innerHTML = '';
+    }
+    function beginGridAction() {
+        gridActionPending = true;
+        clearLiveGrid();
+        return ++gridEpoch;
+    }
+    function finishGridAction(token, data) {
+        if (token !== gridEpoch) return;
+        if (Number.isFinite(data?.lifecycle?.version)) gridVersion = Math.max(gridVersion, data.lifecycle.version);
+        gridActionPending = false;
+        updateChart();
+    }
+    function acceptGridPoll(sequence, epoch, data) {
+        if (epoch !== gridEpoch || gridActionPending || sequence < gridApplied) return false;
+        const version = data.lifecycle?.version;
+        if (Number.isFinite(version) && version < gridVersion) return false;
+        if (Number.isFinite(version)) gridVersion = version;
+        gridApplied = sequence;
+        return true;
+    }
+    function invalidateGridSelection() {
+        clearLiveGrid();
+        // Invalidate polls, not an outstanding Start/Stop/Reset callback.
+        gridApplied = ++gridIssued;
+        updateChart();
+    }
+    function currentGrid(data) {
+        const selected = new URLSearchParams(window.location.search).get('history_run');
+        const historical = !!selected && selected !== 'auto';
+        const grid = data.grid;
+        if (historical || data.simulation_state !== 'running' || data.lifecycle?.state !== 'running' || !grid?.visible ||
+            !grid.run_id || grid.lifecycle_run_id !== data.lifecycle?.run_id ||
+            grid.run_id !== data.lifecycle?.simulation_run_id) return {ues:[],cells:[]};
+        return grid;
+    }
+    // RUN_GRID_GUARD_END
+
+    function updateChart() {
+        const sequence = ++gridIssued, epoch = gridEpoch;
+        return fetch('/refresh-data')
+                .then(response => { if (response.ok === false) throw Error('Live status unavailable'); return response.json(); })
+                .then(data => {
+                    if (!acceptGridPoll(sequence, epoch, data)) return;
+                    if (!Array.isArray(data.ues) || !Array.isArray(data.cells)) throw Error('Invalid live response');
+                    const grid = currentGrid(data);
+                    let freshnessBadge = document.getElementById('standard-kpi-freshness');
+                    if (!freshnessBadge) {
+                        freshnessBadge = document.createElement('div');
+                        freshnessBadge.id = 'standard-kpi-freshness';
+                        freshnessBadge.setAttribute('role', 'status');
+                        document.getElementById('status_label').parentNode.appendChild(freshnessBadge);
+                    }
+                    const standardStatuses = Object.entries(data.kpi_freshness || {})
+                        .filter(([name]) => /^(ue_\d+_|(?:du|cu-up|cu-cp)-cell-)/.test(name))
+                        .map(([, value]) => value.status || 'unknown');
+                    const statusCounts = {};
+                    for (const status of standardStatuses) {
+                        statusCounts[status] = (statusCounts[status] || 0) + 1;
+                    }
+                    freshnessBadge.textContent = standardStatuses.length === 0
+                        ? 'Standard KPIs: waiting for source data'
+                        : 'Standard KPIs: ' + Object.entries(statusCounts)
+                            .map(([status, count]) => `${count} ${status.replaceAll('_', ' ')}`)
+                            .join('; ');
+
+                    freshnessBadge.textContent += ` · Topology: ${data.topology_origin || 'unknown'} · Source: ${data.telemetry_status || 'unknown'}`;
+
+                    const currentRun = data.runtime_status?.ran?.started_at;
+                    if (data.simulation_state === 'running' && currentRun && currentRun !== lastPlottedRun) {
+                        for (const chart of [es_mode_chart, sinr_chart, retx_chart, prb_usage_chart, actualEsChart]) {
+                            chart.data.datasets = [];
+                            chart.update();
+                        }
+                        lastPlottedRun = currentRun;
+                    }
+                    const cellColors = [
+                        '#1f77b4', '#9467bd', '#2ca02c', '#d62728', '#ff7f0e',
+                        '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf',
+                        '#9e4f96', '#e57373', '#66c2a5', '#ffcc00', '#b3b3b3',
+                        '#ff1f7a', '#6b5b95', '#4daf4a', '#f4b400', '#4e73df'
+                    ];
+
+                    const ueColors = [
+                        '#f39c12', '#8e44ad', '#e74c3c', '#2ecc71', '#3498db',
+                        '#9b59b6', '#34495e', '#f1c40f', '#1abc9c', '#d35400',
+                        '#8e44ad', '#27ae60', '#2980b9', '#16a085', '#e67e22',
+                        '#f7b7a3', '#c0392b', '#9b59b6', '#e91e63', '#f44336'
+                    ];
+
+                    const cellColorMap = new Map(data.cells.map((cell, index) => [
+                        cell.cell_id, cellColors[index % cellColors.length]
+                    ]));
+
+                    const ueColorMap = new Map(data.ues.map((ue, index) => [
+                        ue.ue_id, cellColors[index % ueColors.length]
+                    ]));
+
+                    const simIdLabel = document.getElementById('simid_label');
+                    const joinLabel = document.getElementById('label_between_status_and_simid')
+                    const statusLabel = document.getElementById('status_label');
+                    const lifecycleLabels = {
+                        running: 'Simulation running', completed: 'Run completed',
+                        stopped: 'Simulation stopped', failed: 'Run failed',
+                        starting: 'Simulation starting', idle: 'Simulation inactive', unknown: 'Simulation status unavailable'
+                    };
+                    statusLabel.textContent = lifecycleLabels[data.simulation_state]
+                        || lifecycleLabels.unknown;
+                    const active = ['running', 'starting'].includes(data.simulation_state);
+                    document.getElementById('start_button').disabled = active;
+                    document.getElementById('stop_button').disabled = !active;
+                    document.getElementById('reset_button').disabled = active;
+                    document.getElementById('scenario').disabled = active;
+                    if (!active) setFlags();
+                    if (data.sim_id != 'off') {
+                        joinLabel.textContent = ', simulation id = '
+                        simIdLabel.textContent = data.sim_id;
+                    } else {
+                        if (statusLabel.textContent == 'Simulation running')
+                            joinLabel.textContent = ', waiting for the first measurement ...'
+                        else
+                            joinLabel.textContent = ''
+                        simIdLabel.textContent = '';
+                    }
+
+                    const cellData = grid.cells.map(cell => ({
+                        x: cell.x_position,
+                        y: cell.y_position,
+                        cell_id: cell.cell_id,
+                        type: cell.type,
+                        z: cell.z_position,
+                        source_timestamp_ms: grid.source_timestamp_ms,
+                        sim_time_ns: grid.sim_time_ns,
+                        backgroundColor: cellColorMap.get(cell.cell_id),
+                        pointStyle: cell.type === 'lte' ? 'rect' : 'triangle'
+                    }));
+
+                    const ueData = grid.ues.map(ue => ({
+                        x: ue.x_position,
+                        y: ue.y_position,
+                        ue_id: ue.ue_id,
+                        type: ue.type,
+                        MMWave_Cell: ue.MMWave_Cell,
+                        LTE_Cell: ue.LTE_Cell,
+                        rnti: ue.rnti,
+                        z: ue.z_position,
+                        source_timestamp_ms: grid.source_timestamp_ms,
+                        sim_time_ns: grid.sim_time_ns,
+                        backgroundColor: data.simulation_state === 'running' && ue.association_status === 'observed_fresh' ? cellColorMap.get(ue.MMWave_Cell) : '#888'
+                    }));
+
+                    myChart.data.datasets[0].data = ueData;
+                    myChart.data.datasets[0].backgroundColor = ueData.map(ue => ue.backgroundColor);
+                    myChart.data.datasets[1].data = cellData;
+                    myChart.data.datasets[1].backgroundColor = cellData.map(cell => cell.backgroundColor);
+                    myChart.data.datasets[1].pointStyle = cellData.map(cell => cell.pointStyle);
+                    var chartDimensions = data.max_x_max_y;
+                    myChart.options.scales.x.min = 0;
+                    myChart.options.scales.x.max = chartDimensions[0];
+                    myChart.options.scales.y.min = 0;
+                    myChart.options.scales.y.max = chartDimensions[1];
+
+                    myChart.update();
+                    if (!ueData.length && !cellData.length) document.getElementById('chart-legend').innerHTML = '';
+                    document.getElementById('grid-lifecycle-status').textContent =
+                        new URLSearchParams(window.location.search).get('history_run') &&
+                        new URLSearchParams(window.location.search).get('history_run') !== 'auto'
+                        ? 'Historical selection — live Simulation Grid is empty'
+                        : grid.ues.length || grid.cells.length
+                        ? data.grid.message
+                        : (lifecycleLabels[data.simulation_state] || 'Simulation status unavailable') + ' — ' + (data.grid?.message || 'no live markers');
+
+                    updateExperimentHeader(data);
+
+                    renderCompactKpis(data);
+
+                    if (data.simulation_state === 'completed') {
+                        freshnessBadge.textContent += ' · Historical snapshot — run completed; plots retained';
+                    } else if (data.simulation_state !== 'running') {
+                        freshnessBadge.textContent += ' · Simulation Grid inactive';
+                    }
+                    if (data.simulation_status === 'off') {
+                        return;
+                    }
+                    const esState = data.es_state;
+                    Object.keys(esState).forEach(cellId => {
+                        const intCellId = parseInt(cellId, 10);
+                        let dataset = es_mode_chart.data.datasets.find(d => d.label === `Cell ${cellId}`);
+                        if (!dataset) {
+                            dataset = {
+                                label: `Cell ${cellId}`,
+                                cell_id: intCellId,
+                                data: Array(es_mode_chart.data.labels.length).fill(null),
+                                backgroundColor: cellColorMap.get(intCellId),
+                                borderColor: cellColorMap.get(intCellId),
+                                borderWidth: 2,
+                                fill: false
+                            };
+                            es_mode_chart.data.datasets.push(dataset);
+                        }
+
+                        const currentValue = esState[cellId] ?? null;
+                        dataset.data.push(currentValue);
+                        if (dataset.data.length > es_mode_chart.data.labels.length) {
+                            dataset.data.shift();
+                        }
+                    });
+                    es_mode_chart.update();
+
+                    const sinr = data.sinr;
+                    Object.keys(sinr).forEach(ueId => {
+                        const intUeId = parseInt(ueId, 10);
+                        let dataset = sinr_chart.data.datasets.find(d => d.label === `Ue ${ueId}`);
+                        const ue = data.ues.find(ue => parseInt(ue.ue_id, 10) === intUeId);
+                        const serv_cell_id = parseInt(ue.L3servingSINR_CellID, 10);
+                        const cellColor = cellColorMap.get(serv_cell_id) || 'black';
+                        if (!dataset) {
+                            dataset = {
+                                label: `Ue ${ueId}`,
+                                ueid: intUeId,
+                                data: Array(sinr_chart.data.labels.length).fill(null),
+                                backgroundColor: 'black',
+                                borderColor: Array(sinr_chart.data.labels.length - 1).fill('white'),
+                                borderWidth: 0.5,
+                                fill: false,
+                                pointBackgroundColor: Array(sinr_chart.data.labels.length).fill('black'),
+                                pointBorderColor: Array(sinr_chart.data.labels.length).fill('black'),
+                                pointHoverRadius: 9,
+                            };
+                            sinr_chart.data.datasets.push(dataset);
+                        }
+
+                        const currentValue = sinr[ueId] ?? null;
+                        dataset.data.push(currentValue);
+                        dataset.data.shift();
+                        dataset.pointBackgroundColor.push(cellColor);
+                        dataset.pointBackgroundColor.shift();
+                        dataset.pointBorderColor.push(cellColor);
+                        dataset.pointBorderColor.shift();
+                        dataset.backgroundColor = cellColor;
+
+
+                    });
+
+                    sinr_chart.update();
+
+                    const retx = data.retx;
+                    Object.keys(retx).forEach(ueId => {
+                        const intUeId = parseInt(ueId, 10);
+                        let dataset = retx_chart.data.datasets.find(d => d.label === `Ue ${ueId}`);
+                        const ue = data.ues.find(ue => parseInt(ue.ue_id, 10) === intUeId);
+                        const serv_cell_id = parseInt(ue.L3servingSINR_CellID, 10);
+                        const cellColor = cellColorMap.get(serv_cell_id) || 'black';
+                        if (!dataset) {
+                            dataset = {
+                                label: `Ue ${ueId}`,
+                                ueid: intUeId,
+                                data: Array(retx_chart.data.labels.length).fill(null),
+                                backgroundColor: 'black',
+                                borderColor: Array(retx_chart.data.labels.length - 1).fill('white'),
+                                borderWidth: 0.5,
+                                fill: false,
+                                pointBackgroundColor: Array(retx_chart.data.labels.length).fill('black'),
+                                pointBorderColor: Array(retx_chart.data.labels.length).fill('black'),
+                                pointHoverRadius: 9,
+                            };
+                            retx_chart.data.datasets.push(dataset);
+                        }
+
+                        const currentValue = retx[ueId] ?? null;
+                        dataset.data.push(currentValue);
+                        dataset.data.shift();
+                        dataset.pointBackgroundColor.push(cellColor);
+                        dataset.pointBackgroundColor.shift();
+                        dataset.pointBorderColor.push(cellColor);
+                        dataset.pointBorderColor.shift();
+                        dataset.backgroundColor = cellColor;
+                    });
+                    retx_chart.update();
+
+                    const prb_usage = data.prb;
+                    Object.keys(prb_usage).forEach(cellId => {
+                        let dataset = prb_usage_chart.data.datasets.find(d => d.label === `Cell ${cellId}`);
+                        const intCellId = parseInt(cellId, 10);
+                        if (!dataset) {
+                            dataset = {
+                                label: `Cell ${cellId}`,
+                                cell_id: intCellId,
+                                data: Array(prb_usage_chart.data.labels.length).fill(null),
+                                backgroundColor: cellColorMap.get(intCellId),
+                                borderColor: cellColorMap.get(intCellId),
+                                borderWidth: 2,
+                                fill: false
+                            };
+                            prb_usage_chart.data.datasets.push(dataset);
+                        }
+                        const currentValue = prb_usage[cellId] ?? null;
+                        dataset.data.push(currentValue);
+                        if (dataset.data.length > prb_usage_chart.data.labels.length) {
+                            dataset.data.shift();
+                        }
+                    });
+                    prb_usage_chart.update();
+
+/*                    if (actualEsChart) {
+                        const startingPower = data.starting_power || 0;
+                        const currentPower = data.current_power || 0;
+
+                        if (actualEsChart.data.datasets.length === 0) {
+                            actualEsChart.data.datasets.push({
+                                label: 'Difference in power consumption between modes',
+                                data: [startingPower, currentPower],
+                                backgroundColor: ['darkgray', 'green'],
+                            });
+                            actualEsChart.data.labels = [
+                                'Network power usage\nwith ES disabled',
+                                'Current network\npower usage'
+                            ];
+                        } else {
+                            actualEsChart.data.datasets[0].data = [startingPower, currentPower];
+                            actualEsChart.data.labels = [
+                                'Network power usage\nwith ES disabled',
+                                'Current network\npower usage'
+                            ];
+                        }
+
+                        actualEsChart.update();
+                    } else {
+                        console.error("Chart instance is not initialized.");
+                    }
+*/
+                    if (actualEsChart) {
+                        const maxec = data.maxec ?? null;
+                        const totalcurrec = data.totalcurrec ?? null;
+
+                        if (actualEsChart.data.datasets.length === 0) {
+                            actualEsChart.data.datasets.push({
+                                label: 'Cumulative network energy (J)',
+                                data: [maxec, totalcurrec],
+                                backgroundColor: ['darkgray', 'green'],
+                            });
+                            actualEsChart.data.labels = [
+                                'Matched baseline energy (J): unavailable',
+                                'Observed cumulative energy (J)'
+                            ];
+                        } else {
+                            actualEsChart.data.datasets[0].data = [maxec, totalcurrec];
+                            actualEsChart.data.labels = [
+                                'Matched baseline energy (J): unavailable',
+                                'Observed cumulative energy (J)'
+                            ];
+                        }
+
+                        actualEsChart.update();
+                    } else {
+                        console.error("Chart instance is not initialized.");
+                    }
+
+
+
+                    const legendContainer = document.getElementById('chart-legend');
+                    legendContainer.innerHTML = '';
+
+                    cellData.forEach(cell => {
+                        const legendItem = document.createElement('div');
+                        legendItem.className = 'legend-item';
+
+                        const colorBox = document.createElement('div');
+                        colorBox.className = 'legend-color-box';
+                        colorBox.style.backgroundColor = cell.backgroundColor;
+
+                        const legendText = document.createElement('span');
+                        legendText.className = 'legend-text';
+                        legendText.textContent = `
+                        Cell ${cell.cell_id} (${cell.type})`;
+
+                        legendItem.appendChild(colorBox);
+                        legendItem.appendChild(legendText);
+                        legendContainer.appendChild(legendItem);
+                    });
+
+                    const isChartViewActive = document.getElementById('chart-content').classList.contains('active');
+                    if (isChartViewActive) {
+                        legendContainer.classList.add('horizontal');
+                        legendContainer.classList.remove('vertical');
+                    } else {
+                        legendContainer.classList.add('vertical');
+                        legendContainer.classList.remove('horizontal');
+                    }
+                }).catch(() => {
+                    if (epoch !== gridEpoch || sequence < gridApplied || gridActionPending) return;
+                    clearLiveGrid();
+                    document.getElementById('status_label').textContent = 'Simulation status unavailable';
+                    document.getElementById('grid-lifecycle-status').textContent = 'Live status unavailable — no live markers';
+                });
+    }
+
+
+    document.getElementById('form-toggle-button').addEventListener('click', () => {
+        const formContainer = document.getElementById('form-container');
+        const button = document.getElementById('form-toggle-button');
+        if (formContainer.style.display === 'none' || formContainer.style.display === '') {
+            formContainer.style.display = 'block';
+            button.textContent = 'Hide simulation setup';
+        } else {
+            formContainer.style.display = 'none';
+            button.textContent = 'Show simulation setup';
+        }
+    });
+
+    document.getElementById('toggleButton').addEventListener('click', () => {
+        const frameContainer = document.getElementById('frameContainer');
+        const button = document.getElementById('toggleButton');
+        if (frameContainer.style.display === 'none' || frameContainer.style.display === '') {
+            frameContainer.style.display = 'block';
+            button.textContent = 'Hide A1 policy manager';
+        } else {
+            frameContainer.style.display = 'none';
+            button.textContent = 'Show A1 policy manager';
+        }
+    });
+
+    const toggleButton = document.getElementById('toggleButton');
+    toggleButton.addEventListener('click', () => {
+        frameContainer.classList.toggle('hidden');
+    });
+
+    const frameContainer = document.getElementById('frameContainer');
+
+    const fetchData = (endpoint, responseId) => {
+        fetch(endpoint)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    const responseElement = document.getElementById(responseId);
+
+                    const preElement = document.createElement('pre');
+                    preElement.style.color = "white";
+                    preElement.textContent = JSON.stringify(data, null, 2);
+
+                    responseElement.innerHTML = '';
+                    responseElement.appendChild(preElement);
+                })
+                .catch(error => {
+                    const responseElement = document.getElementById(responseId);
+                    responseElement.innerText = `Error: ${error.message}`;
+                });
+    };
+
+
+
+    document.getElementById('fetchData1').addEventListener('click', () => {
+        const url = `http://${host_ns3}:9000/a1-p/policytypes`;
+        fetchData(url, 'response1');
+
+    });
+
+    document.getElementById('fetchData2').addEventListener('click', () => {
+        const param1 = document.getElementById('param1').value;
+        if (param1 == '' || isNaN(param1)) {
+            document.getElementById('response2').innerText = "'policy_type_id:' must be fulfilled.";
+        } else {
+            const url = `http://${host_ns3}:9000/a1-p/policytypes/${param1}`;
+            fetchData(url, 'response2');
+        }
+    });
+
+    document.getElementById('fetchData3').addEventListener('click', () => {
+        const param1 = document.getElementById('param1').value;
+        if (param1 === '' || isNaN(param1)) {
+            document.getElementById('response3').innerText = "'policy_type_id:' must be fulfilled.";
+        } else {
+            const url = `http://${host_ns3}:9000/a1-p/policytypes/${param1}/policies`;
+            fetchData(url, 'response3');
+        }
+    });
+
+    document.getElementById('fetchData4').addEventListener('click', () => {
+        const param1 = document.getElementById('param1').value;
+        const param2 = document.getElementById('param2').value;
+        if (param1 === '' || isNaN(param1)) {
+            document.getElementById('response4').innerText = "'policy_type_id:' and 'policy_instance_id:' must be fulfilled";
+        } else if (param2 === '' || !(typeof param2 === 'string' || param2 instanceof String)) {
+            document.getElementById('response4').innerText = "'policy_type_id:' and 'policy_instance_id:' must be fulfilled";
+        } else {
+            const url = `http://${host_ns3}:9000/a1-p/policytypes/${param1}/policies/${param2}/status`;
+            fetchData(url, 'response4');
+        }
+    });
+
+    const sendPutRequest = (params, jsonId, responseId, endpoint) => {
+        const jsonPayload = document.getElementById(jsonId).value;
+        const param1 = document.getElementById('param1').value;
+
+        if (param1 === '' || isNaN(param1)) {
+            document.getElementById(responseId).innerText = "'policy_type_id:' must be fulfilled.";
+            return;
+        }
+
+        if (jsonPayload === '') {
+            document.getElementById(responseId).innerText = "A valid JSON should be provided";
+            return;
+        }
+
+        const queryString = params
+            .map(({id, name}) => `${encodeURIComponent(document.getElementById(id).value)}`)
+            .join('&');
+
+        try {
+            const payload = JSON.parse(jsonPayload);
+
+            fetch(`${endpoint}${queryString}`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload),
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.json().then(errorData => {
+                            throw new Error(
+                                `HTTP error! Status: ${response.status}, Message: ${errorData.detail || errorData.message || 'Unknown error'}`
+                            );
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    document.getElementById(responseId).innerText = "Added successfully!";
+                })
+                .catch(error => {
+                    document.getElementById(responseId).innerText = `Error: ${error.message}`;
+                });
+        } catch (err) {
+            document.getElementById(responseId).innerText = `Invalid JSON: ${err.message}`;
+        }
+    };
+
+    document.getElementById('sendPut1').addEventListener('click', () => {
+        const url = `http://${host_ns3}:9000/a1-p/policytypes/`;
+        sendPutRequest(
+            [{id: 'param1', name: 'parameter'}],
+            'putJson1',
+            'putResponse1',
+            url
+        );
+    });
+
+    const sendPutRequest2 = (param1, param2, jsonPayload, responseId) => {
+        const url = `http://${host_ns3}:9000/a1-p/policytypes/${param1}/policies/${param2}`;
+        try {
+            const bodyPayload = JSON.stringify(jsonPayload);
+            fetch(url, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: bodyPayload
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.json().then(errorData => {
+                            throw new Error(
+                                `HTTP error! Status: ${response.status}, Message: ${errorData.detail || errorData.message || 'Unknown error'}`
+                            );
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    document.getElementById(responseId).innerText = "Added successfully!";
+                })
+                .catch(error => {
+                    document.getElementById(responseId).innerText = `Error: ${error.message}`;
+                });
+        } catch (err) {
+            document.getElementById(responseId).innerText = `Invalid JSON payload: ${err.message}`;
+        }
+    };
+
+
+    document.getElementById('sendPut2').addEventListener('click', () => {
+        const param1 = document.getElementById('param1').value;
+        const param2 = document.getElementById('param2').value;
+        const jsonText = document.getElementById('putJson2').value;
+        if (param1 === '' || isNaN(param1)) {
+            document.getElementById('putResponse2').innerText = "'policy_type_id:' and 'policy_instance_id:' must be fulfilled.";
+            return;
+        } else if (param2 === '' || !(typeof param2 === 'string' || param2 instanceof String)) {
+            document.getElementById('putResponse2').innerText = "'policy_type_id:' and 'policy_instance_id:' must be fulfilled.";
+            return;
+        } else if (jsonText === '') {
+            document.getElementById('putResponse2').innerText = "A valid JSON should be provided";
+            return;
+        }
+        let jsonPayload;
+        try {
+            jsonPayload = JSON.parse(jsonText || '{}');
+        } catch (error) {
+            document.getElementById('putResponse2').innerText =
+                `Error: ${error.message}`;
+            return;
+        }
+        sendPutRequest2(param1, param2, jsonPayload, 'putResponse2');
+    });
+
+    document.getElementById('chart-tab').addEventListener('click', () => {
+        document.getElementById('chart-content').classList.add('active');
+        document.getElementById('data-content').classList.remove('active');
+        document.getElementById('es-content').classList.remove('active');
+        document.getElementById('slicing-content').classList.remove('active');
+
+        document.getElementById('chart-content').style.display = 'flex';
+
+        document.getElementById('chart-tab').classList.add('active');
+        document.getElementById('data-tab').classList.remove('active');
+        document.getElementById('es-tab').classList.remove('active');
+        document.getElementById('slicing-tab').classList.remove('active');
+
+        updateChart();
+    });
+
+    document.getElementById('data-tab').addEventListener('click', () => {
+        document.getElementById('chart-content').classList.remove('active');
+        document.getElementById('data-content').classList.add('active');
+        document.getElementById('es-content').classList.remove('active');
+        document.getElementById('slicing-content').classList.remove('active');
+
+        document.getElementById('chart-content').style.display = 'flex';
+
+        document.getElementById('chart-tab').classList.remove('active');
+        document.getElementById('data-tab').classList.add('active');
+        document.getElementById('es-tab').classList.remove('active');
+        document.getElementById('slicing-tab').classList.remove('active');
+
+        updateChart();
+    });
+
+    document.getElementById('es-tab').addEventListener('click', () => {
+        document.getElementById('chart-content').classList.remove('active');
+        document.getElementById('data-content').classList.remove('active');
+        document.getElementById('es-content').classList.add('active');
+        document.getElementById('slicing-content').classList.remove('active');
+
+        document.getElementById('chart-content').style.display = 'none';
+
+        document.getElementById('chart-tab').classList.remove('active');
+        document.getElementById('data-tab').classList.remove('active');
+        document.getElementById('es-tab').classList.add('active');
+        document.getElementById('slicing-tab').classList.remove('active');
+
+        updateChart();
+    });
+
+    const sliceInputs = [
+        document.getElementById('slice1-target'),
+        document.getElementById('slice2-target'),
+        document.getElementById('slice3-target')
+    ];
+
+    function updateSliceTotal() {
+        const values = sliceInputs.map(input =>
+            Number.parseInt(input.value || '0', 10)
+        );
+
+        const total = values.reduce((sum, value) => sum + value, 0);
+        const totalElement = document.getElementById('slice-total');
+
+        totalElement.textContent = `${total}%`;
+        totalElement.style.color = total === 100 ? '#16A34A' : '#DC2626';
+    }
+
+    sliceInputs.forEach(input => {
+        input.addEventListener('input', updateSliceTotal);
+    });
+
+    updateSliceTotal();
+
+    document.getElementById('apply-slice-policy')
+        .addEventListener('click', async () => {
+
+        const button = document.getElementById('apply-slice-policy');
+        const message = document.getElementById('slice-control-message');
+        const status = document.getElementById('slice-status');
+
+        const slice1 = Number.parseInt(
+            document.getElementById('slice1-target').value,
+            10
+        );
+        const slice2 = Number.parseInt(
+            document.getElementById('slice2-target').value,
+            10
+        );
+        const slice3 = Number.parseInt(
+            document.getElementById('slice3-target').value,
+            10
+        );
+
+        if (
+            !Number.isInteger(slice1) ||
+            !Number.isInteger(slice2) ||
+            !Number.isInteger(slice3)
+        ) {
+            message.textContent = 'All slice ratios must be integers.';
+            message.style.color = '#DC2626';
+            return;
+        }
+
+        if (slice1 + slice2 + slice3 !== 100) {
+            message.textContent = 'Target ratios must sum to 100%.';
+            message.style.color = '#DC2626';
+            return;
+        }
+
+        button.disabled = true;
+        message.textContent = 'Applying policy...';
+        message.style.color = '#F59E0B';
+        status.textContent = 'Applying';
+
+        try {
+            const response = await fetch('/slice-control', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    slice1: slice1,
+                    slice2: slice2,
+                    slice3: slice3,
+                    run_id: document.getElementById("slicing-run").value
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || data.status !== 'Control acknowledged') {
+                throw new Error(
+                    data.message || 'Slice policy application failed'
+                );
+            }
+
+            document.getElementById('slice-e2-nodes').textContent =
+                data.e2_nodes;
+
+            document.getElementById('slice-acks').textContent =
+                `${data.ack_count}/${data.expected_acks}`;
+
+            document.getElementById('slice-last-policy').textContent =
+                `${data.policy.slice1}/${data.policy.slice2}/${data.policy.slice3}`;
+
+            status.textContent = 'ACK received; enforcement unverified';
+            status.style.color = '#16A34A';
+
+            message.textContent = data.message;
+            message.style.color = '#16A34A';
+
+        } catch (error) {
+            status.textContent = 'Failed';
+            status.style.color = '#DC2626';
+
+            message.textContent = error.message;
+            message.style.color = '#DC2626';
+        } finally {
+            refreshSliceAllocation();
+        }
+    });
+
+
+    function slicingTable(id, headers, rows) {
+        const table = document.getElementById(id); table.replaceChildren();
+        const head = table.insertRow();
+        for (const label of headers) head.insertCell().textContent = label;
+        for (const values of rows) { const row = table.insertRow(); for (const value of values) row.insertCell().textContent = value ?? 'Not recorded'; }
+    }
+    function slicingVector(targets) { return targets ? ['1','2','3'].map(id => targets[id] ?? 'Not recorded').join(' / ') + ' %' : 'Not verified'; }
+    function slicingWindowSummary(window) {
+        if (!window) return 'Not verified — no wholly separated valid window';
+        return `${window.start_ns/1e9}–${window.end_ns/1e9} s; ${window.allocated_rb_symbols} / ${window.capacity_rb_symbols} RB-symbols; ${window.scheduled_occupancy_percent.toFixed(2)}%; slices ${[...new Set(['0','1','2','3',...Object.keys(window.slice_allocated_rb_symbols)])].map(sid=>'S'+sid+': '+(window.slice_allocated_rb_symbols[sid] ?? 0)+' RB-symbols ('+(window.slice_occupancy_percent[sid] ?? 0).toFixed(2)+'% total capacity)').join('; ')}`;
+    }
+    async function refreshSliceAllocation() {
+        const refreshToken = {}; refreshSliceAllocation.latest = refreshToken;
+        try {
+            const runsResponse = await fetch('/kpi-runs'); if (!runsResponse.ok) throw Error();
+            const catalog = await runsResponse.json();
+            if (refreshSliceAllocation.latest !== refreshToken) return;
+            const runSelect = document.getElementById('slicing-run');
+            const requested = new URLSearchParams(window.location.search).get('history_run');
+            const id = requested && requested !== 'auto' ? requested : catalog.runs[0]?.id;
+            runSelect.replaceChildren();
+            for (const run of catalog.runs) runSelect.add(new Option(run.start_kst + ' · ' + run.id, run.id));
+            runSelect.value = id || '';
+            const button = document.getElementById('apply-slice-policy');
+            button.disabled = true;
+            if (!id) { document.getElementById('slicing-run-status').textContent = 'Not verified — no run-specific archive'; return; }
+            const response = await fetch('/slicing-history?run_id=' + encodeURIComponent(id)); if (!response.ok) throw Error();
+            const data = await response.json();
+            if (refreshSliceAllocation.latest !== refreshToken) return;
+            // Discard an asynchronous reply for a previously selected run.
+            const currentChoice = new URLSearchParams(window.location.search).get('history_run');
+            if (currentChoice && currentChoice !== 'auto' && currentChoice !== id) return;
+            const selected = document.getElementById('slicing-cell');
+            const oldCell = selected.value; selected.replaceChildren();
+            for (const cell of Object.keys(data.cells || {}).sort((a,b)=>Number(a)-Number(b))) selected.add(new Option(cell,cell));
+            if ([...selected.options].some(option=>option.value===oldCell)) selected.value=oldCell;
+            const cell = selected.value, entry = data.cells?.[cell] || {decisions:[],windows:[]};
+            const historical = !data.live_control_allowed;
+            if (runSelect.lastDisplayedRun !== id) { document.getElementById('slice-control-message').textContent = 'Selected Run ID '+id+'; use the run-specific policy evidence below. Historical controls are disabled.'; runSelect.lastDisplayedRun=id; }
+            const runState = catalog.runs.find(run=>run.id===id)?.state;
+            button.disabled = historical;
+            for (const input of sliceInputs) input.disabled = historical;
+            const decisionSelect = document.getElementById('slicing-decision'), windowSelect=document.getElementById('slicing-window');
+            function choices(select, records, key, caption) {
+                const previous=select.value; select.replaceChildren(new Option('Latest recorded','latest'));
+                records.forEach((record,index)=>select.add(new Option(caption(record),String(index))));
+                if ([...select.options].some(option=>option.value===previous)) select.value=previous;
+                return select.value==='latest' ? records.at(-1) : records[Number(select.value)];
+            }
+            const d=choices(decisionSelect,entry.decisions,'sim_time_ns',r=>`${r.sim_time_ns/1e9} s · ${r.accounting_valid?'valid':'INVALID'}`);
+            const w=choices(windowSelect,entry.windows,'end_ns',r=>`${r.start_ns/1e9}–${r.end_ns/1e9} s · ${r.accounting_valid?'valid':'INVALID'}`);
+            const valid=w?.accounting_valid, validDecision=d?.accounting_valid;
+            document.getElementById('slicing-run-status').textContent = `Run ID ${id} · Cell ${cell || 'Not recorded'} · ${w?.fresh ? (valid?'Live / fresh scheduled measurement':'Live / fresh record — accounting NOT VERIFIED') : runState==='completed' ? 'Completed run — historical measurements' : historical ? 'Recorded — live status not verified' : 'Recorded measurement — stale or freshness unverified'}`;
+            document.getElementById('slicing-capacity').textContent = `Window model capacity: ${w?.total_rb ?? 'Not recorded'} RB; budget-decision model: ${d?.total_rb ?? 'Not recorded'} RB at ${d?.sim_time_ns === undefined?'Not recorded':d.sim_time_ns/1e9+' s'}. Window ${w?.start_ns === undefined?'Not recorded':w.start_ns/1e9+'–'+w.end_ns/1e9+' s'}: scheduled ${w?.allocated_rb_symbols ?? 'Not recorded'} / total ${w?.capacity_rb_symbols ?? 'Not recorded'} RB-symbols; data-symbol capacity ${w?.data_budget_rb_symbols ?? 'Not recorded'} RB-symbols. Total-capacity occupancy ${w?.scheduled_occupancy_percent ?? 'Not verified'}%; data-capacity occupancy ${w?.data_budget_occupancy_percent ?? 'Not verified'}%.`;
+            document.getElementById('slicing-diagnostics').textContent = `Accounting: ${valid?'valid': 'NOT VERIFIED'}; ${(w?.accounting_issues || []).join(', ')}. Overlaps: ${w?.overlap_rb_symbols ?? 'Not recorded'} RB-symbols; unknown grants: ${w?.unknown_grants ?? 'Not recorded'}; HARQ subset: ${w?.harq_rb_symbols ?? 'Not recorded'} RB-symbols (included in slice 0, not additional allocation). Budget issues: ${(d?.accounting_issues || []).join(', ')}. Budget freshness: ${d?.fresh?'live / fresh':'recorded / stale or historical'}. Coverage gaps: ${(entry.coverage?.gaps || []).map(g=>g[0]/1e9+'–'+g[1]/1e9+' s').join('; ') || 'none between retained windows'}; complete-run coverage is not verified.`;
+            const submitted=(data.policies || []).filter(p=>p.kind==='submitted');
+            const lastRequest=submitted.at(-1);
+            const latestResult=(data.policies || []).filter(p=>p.kind==='result' && p.id===lastRequest?.id).at(-1);
+            const sids=[...new Set(['1','2','3','0',...Object.keys(w?.slice_allocated_rb_symbols || {}),...Object.keys(d?.slices || {})])];
+            slicingTable('slicing-resources',['Slice','Latest recorded request (%)','Effective target at decision (%)','Decision frequency budget (RB)','Window scheduled (RB-symbols)','Occupancy (% total capacity)'],sids.map(sid=>[
+                sid==='0'?'0 — unattributed/HARQ':sid,lastRequest?.targets?.[sid],validDecision?d.slices?.[sid]?.target:'Not verified',validDecision?d.slices?.[sid]?.budget_rb:'Not verified',valid?(w.slice_allocated_rb_symbols[sid] ?? 0):'Not verified',valid?((w.slice_allocated_rb_symbols[sid] ?? 0)*100/w.capacity_rb_symbols).toFixed(2):'Not verified']));
+            const wall=ms=>ms===null || ms===undefined?'Not recorded':new Date(ms).toLocaleString('en-GB',{timeZone:'Asia/Seoul',hour12:false})+' KST';
+            slicingTable('slicing-policies',['Requested (%)','Submitted wall time','ACK result observed wall time','ACK arrival time','Run-level control result','Run-level ACK count','Enforcement'], submitted.map(p=>{
+                const result=(data.policies || []).find(r=>r.id===p.id && r.kind==='result');
+                return [slicingVector(p.targets),wall(p.wall_ms),wall(result?.wall_ms),'Not recorded',result?.result?.status ?? 'Not verified',result?.result?.ack_count===undefined?'Not verified':`${result.result.ack_count}/${result.result.expected_acks ?? 'Not recorded'}`, 'Not verified'];
+            }));
+            if (!submitted.length) slicingTable('slicing-policies',['Evidence'],[['Not verified — requested policy/control records unavailable for this run']]);
+            slicingTable('slicing-transitions',['Observed old → new targets (%)','Last old / first new decision (sim s)','Before valid window','After valid window','Observed occupancy delta (percentage points)','Causality'], (data.transitions || []).filter(t=>t.cell_id===cell).map(t=>[
+                slicingVector(t.before_targets)+' → '+slicingVector(t.after_targets),t.previous_observed_ns/1e9+' / '+t.first_observed_ns/1e9,slicingWindowSummary(t.before),slicingWindowSummary(t.after),t.before&&t.after?(t.after.scheduled_occupancy_percent-t.before.scheduled_occupancy_percent).toFixed(2):'Not verified','Not verified — observational comparison']));
+            if (!(data.transitions || []).some(t=>t.cell_id===cell)) slicingTable('slicing-transitions',['Evidence'],[['Not verified — no recorded effective-target transition for this cell']]);
+            document.getElementById('slice-total-rb').textContent = (d?.total_rb ?? w?.total_rb ?? 'Not recorded') + ' RB';
+            for (const sid of ['1','2','3']) document.getElementById(`slice${sid}-budget-rb`).textContent = validDecision && d.slices?.[sid]?.budget_rb !== undefined ? d.slices[sid].budget_rb+' RB' : 'Not verified';
+            document.getElementById('slice-symbol-allocation').textContent = 'Not verified — legacy quota records lack run/cell scope';
+            document.getElementById('slice-last-policy').textContent=slicingVector(lastRequest?.targets);
+            document.getElementById('slice-status').textContent=latestResult?.result?.status ?? 'Not verified';
+            document.getElementById('slice-e2-nodes').textContent=latestResult?.result?.e2_nodes ?? 'Not verified';
+            document.getElementById('slice-acks').textContent=latestResult?.result?.ack_count===undefined?'Not verified':latestResult.result.ack_count+'/'+(latestResult.result.expected_acks ?? 'Not recorded');
+            document.getElementById('scoped-scheduler').textContent=JSON.stringify(data,null,2);
+            runSelect.onchange=()=>{ const url=new URL(window.location.href);url.searchParams.set('history_run',runSelect.value);window.history.replaceState(null,'',url); invalidateGridSelection(); if(typeof historySelection!=='undefined') historySelection=runSelect.value; refreshSliceAllocation(); if(typeof refreshRunHistory==='function') refreshRunHistory(); };
+            for(const select of [selected,decisionSelect,windowSelect]) select.onchange=refreshSliceAllocation;
+        } catch(error) {
+            if (refreshSliceAllocation.latest !== refreshToken) return;
+            document.getElementById('apply-slice-policy').disabled=true;
+            document.getElementById('slicing-run-status').textContent='Unavailable — run-specific slicing evidence could not be read';
+        }
+    }
+
+    refreshSliceAllocation();
+    setInterval(refreshSliceAllocation, 1500);
+
+
+    document.getElementById('slicing-tab').addEventListener('click', () => {
+        document.getElementById('chart-content').classList.remove('active');
+        document.getElementById('data-content').classList.remove('active');
+        document.getElementById('es-content').classList.remove('active');
+        document.getElementById('slicing-content').classList.add('active');
+
+        document.getElementById('chart-content').style.display = 'none';
+
+        document.getElementById('chart-tab').classList.remove('active');
+        document.getElementById('data-tab').classList.remove('active');
+        document.getElementById('es-tab').classList.remove('active');
+        document.getElementById('slicing-tab').classList.add('active');
+    });
+
+    document.getElementById('simulationForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+    });
+
+
+    function setStatusCard(dotId, statusId, active, activeText, idleText) {
+        const dot = document.getElementById(dotId);
+        const status = document.getElementById(statusId);
+
+        if (!dot || !status) return;
+
+        if (active) {
+            dot.classList.add('ok');
+            dot.classList.remove('warn');
+            status.textContent = activeText;
+            status.style.color = '#16A34A';
+        } else {
+            dot.classList.remove('ok');
+            dot.classList.remove('warn');
+            status.textContent = idleText;
+            status.style.color = '#334155';
+        }
+    }
+
+    let esLastEnergyTotal = null;
+    let esStableTicks = 0;
+
+    function updateExperimentHeader(data) {
+        const ues = Array.isArray(data.ues) ? data.ues : [];
+        const cells = Array.isArray(data.cells) ? data.cells : [];
+
+        const simId =
+            data.sim_id !== undefined &&
+            data.sim_id !== null
+                ? String(data.sim_id)
+                : 'off';
+
+        /*
+         * Open5GS indicator:
+         * our GUI bridge only publishes the open5gs-es-demo simulation ID
+         * after the Open5GS GUI workflow has started.
+         */
+        const runtime = data.runtime_status || {};
+        const ranRunning = runtime.ran?.status === 'running' && data.simulation_state === 'running';
+        const open5gsRunning = runtime.core?.status === 'running';
+
+        setStatusCard(
+            'core-dot',
+            'core-status',
+            open5gsRunning,
+            'Running',
+            'Waiting'
+        );
+
+        const coreDetail = document.getElementById('core-detail');
+
+        if (coreDetail) {
+            coreDetail.textContent = open5gsRunning
+                ? `Core process running · ${ues.length} configured UEs`
+                : 'Core state unavailable or stopped';
+        }
+
+        /*
+         * N2 indication:
+         * turn green once the integrated run is active and UE/RAN
+         * association telemetry is visible.
+         */
+        const associatedUes = ues.filter(ue => {
+            const cell = Number(ue.L3servingSINR_CellID || 0);
+            return cell > 0 && ue.association_status === 'observed_fresh';
+        }).length;
+
+        const n2Connected = open5gsRunning && ranRunning && associatedUes > 0;
+
+        setStatusCard(
+            'n2-dot',
+            'n2-status',
+            n2Connected,
+            'Association observed',
+            runtime.ran?.status === 'exited' ? 'Run completed' : 'Not verified'
+        );
+
+        /*
+         * N3 indication:
+         * use actual user-plane/KPM activity rather than a static badge.
+         */
+        const network = data.scheduler_accounting?.network || {};
+        setStatusCard('n3-dot', 'n3-status',
+            network.activity === 'validated_n3_udp_observed',
+            'Validated N3 UDP observed',
+            (network.activity || 'N3 measurements unavailable').replaceAll('_', ' ') + ' · tunnel state unverified');
+
+        const savingValue = document.getElementById('energy-saving-value');
+        const energyDetail = document.getElementById('energy-detail');
+        const offBadge = document.getElementById('cell-off-badge');
+        if (savingValue) savingValue.textContent = 'N/A';
+        if (offBadge) offBadge.textContent = 'Cell state unverified';
+        if (energyDetail) energyDetail.textContent = data.totalcurrec == null
+            ? 'Energy measurement unavailable; savings unsupported'
+            : `Observed cumulative model energy ${(data.totalcurrec / 1000).toFixed(2)} kJ; savings unsupported`;
+    }
+
+    setInterval(updateChart, 2000);
+    updateChart();
+
+    function sendForm(endpoint) {
+        const actionToken = beginGridAction();
+        const form = document.getElementById('simulationForm');
+        const formData = new FormData(form);
+        const data = {};
+
+        formData.forEach((value, key) => {
+            if (value.trim() !== '') {
+                data[key] = value;
+            }
+        });
+
+        console.log('Data to be sent:', data);
+        const statusLabel = document.getElementById('status_label');
+        const startButton = document.getElementById('start_button')
+        const stopButton = document.getElementById('stop_button')
+        const warninglabel = document.getElementById('warning_label')
+        statusLabel.textContent = 'Simulation starting';
+        startButton.disabled = true
+        stopButton.disabled = false
+        const select = document.getElementById("scenario");
+        const flags = document.getElementById("flags");
+        select.disabled = true
+        flags.disabled = true
+        fetch(endpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (actionToken !== gridEpoch) return;
+                    console.log('Success:', data);
+                    if (data.status !== 'started') { throw new Error(data.message || 'Start failed'); }
+                    statusLabel.textContent = 'Simulation starting';
+                    if (Number.isFinite(data.lifecycle?.version)) gridVersion = Math.max(gridVersion, data.lifecycle.version);
+                    warninglabel.textContent = 'Warning: if there are no Cells/UEs on the grid after max 30s, please check if ns3 is running properly typing in terminal "ps -a" or "cat ns-3-mmwave-oran/ns3_run.log"';
+
+                })
+                .catch((error) => {
+                    if (actionToken !== gridEpoch) return;
+                    console.error('Error:', error);
+                    statusLabel.textContent = 'Error while starting up the simulation';
+                    startButton.disabled = false
+                    stopButton.disabled = true
+                }).finally(() => finishGridAction(actionToken));
+    }
+
+    function stopSim(endpoint) {
+        const actionToken = beginGridAction();
+        const statusLabel = document.getElementById('status_label');
+        statusLabel.textContent = 'Stopping simulation';
+        const startButton = document.getElementById('start_button')
+        const stopButton = document.getElementById('stop_button')
+        const resetButton = document.getElementById('reset_button')
+        startButton.disabled = false
+        stopButton.disabled = true
+        resetButton.disabled = false
+        const select = document.getElementById("scenario");
+        const flags = document.getElementById("flags");
+        select.disabled = false
+        flags.disabled = false
+        setFlags()
+        fetch(endpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (actionToken !== gridEpoch) return;
+                    if (Number.isFinite(data.lifecycle?.version)) gridVersion = Math.max(gridVersion, data.lifecycle.version);
+                    console.log('Success:', data);
+                    statusLabel.textContent = 'Simulation stopped';
+                })
+                .catch((error) => {
+                    if (actionToken !== gridEpoch) return;
+                    console.error('Error:', error);
+                    statusLabel.textContent = 'Error encountered while stopping the simulation';
+
+                }).finally(() => finishGridAction(actionToken));
+    }
+
+    function resetSim(endpoint) {
+        const actionToken = beginGridAction();
+        const statusLabel = document.getElementById('status_label');
+        const resetButton = document.getElementById('reset_button');
+        statusLabel.textContent = 'Resetting simulation';
+        resetButton.disabled = true;
+        return fetch(endpoint, {method: 'POST'})
+            .then(async response => {
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message || 'Reset failed');
+                return data;
+            })
+            .then(data => {
+                if (actionToken !== gridEpoch) return;
+                if (Number.isFinite(data.lifecycle?.version)) gridVersion = Math.max(gridVersion, data.lifecycle.version);
+                for (const id of ['es-mode-chart', 'sinr-chart', 'retx-chart', 'prb-usage-chart', 'es_diff']) {
+                    const chart = Chart.getChart(id);
+                    if (chart) { chart.data.datasets = []; chart.update(); }
+                }
+                document.getElementById('simid_label').textContent = '';
+                document.getElementById('es_status_label').textContent = 'Unverified';
+                statusLabel.textContent = 'Simulation inactive';
+            })
+            .catch(error => { if (actionToken === gridEpoch) statusLabel.textContent = error.message; })
+            .finally(() => { if (actionToken === gridEpoch) resetButton.disabled = false; finishGridAction(actionToken); });
+    }
+
+
+    function startEs() {
+        const esStatusLabel = document.getElementById('es_status_label');
+        esStatusLabel.textContent = 'Sending start request to the xApp';
+
+        const url = `http://${host_ns3}:38868`;
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'text/plain'
+            },
+            body: 'start'
+        })
+                .then(response => {
+                    console.log('Response status:', response.status);
+                    return response.text();
+                })
+                .then(responseText => {
+                    console.log('Response text:', responseText);
+                    if (responseText.trim() === 'xApp process started.') {
+                        esStatusLabel.textContent = 'ES xApp started';
+                    } else {
+                        esStatusLabel.textContent = `Unexpected response: ${responseText}`;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    esStatusLabel.textContent = 'Unexpected error has occurred.';
+                });
+    }
+
+    function stopEs() {
+        const esStatusLabel = document.getElementById('es_status_label');
+        esStatusLabel.textContent = 'Sending stop request to the xApp';
+
+        const url = `http://${host_ns3}:38869`;
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'text/plain'
+            },
+            body: 'stop'
+        })
+                .then(response => {
+                    if (response.ok) {
+                        esStatusLabel.textContent = 'ES xApp stopped.';
+                    } else {
+                        esStatusLabel.textContent = 'Unexpected error has occurred.';
+                    }
+                })
+                .catch(error => {
+                    if (error.name === 'AbortError') {
+                        esStatusLabel.textContent = 'Connection timed out, try again later.';
+                    } else {
+                        console.error('Error:', error);
+                        esStatusLabel.textContent = 'Unexpected error has occurred.';
+                    }
+                });
+    }
+
+
+    // Restore the backed-up freshness-fixed card structure: one line and blue value per field.
+    function formatAndDisplayCellData(data, context = {}) {
+        return data.map(entity => {
+            const box = document.createElement('div'); box.className = 'object-box';
+            for (const [key, original] of Object.entries(entity)) {
+                if (['kpi_freshness','topology_origin','association_origin','association_status','es_power','Cell_Average_Latency_ms_x_0_1','LTE_Cell_PDCP_Volume'].includes(key)) continue;
+                const cellSource = entity.cell_id !== undefined ? phase2CellSources[key] : null;
+                const suffix = cellSource ? cellSource[1] : phase2LiveSuffix[key];
+                const recordedRrc = context.last_recorded_measurements?.[`cell-radio-cell-${entity.cell_id}_rrc_context_count`]?.value;
+                const hasRrc = entity.RRC_Context_Count != null || (context.simulation_state === 'completed' && recordedRrc != null);
+                if ((key === 'MeanActiveUEsDownlink' && hasRrc) || (key === 'RRC_Context_Count' && !hasRrc)) continue;
+                const prefix = entity.ue_id !== undefined ? `ue_${entity.ue_id}_` : `du-cell-${entity.cell_id}_`;
+                const name = cellSource ? `${cellSource[0]}-cell-${entity.cell_id}_${cellSource[1]}` : suffix ? (['energy_j','power_w'].includes(key) ? `gnbs_${key}_${entity.cell_id}` : prefix + suffix) : null;
+                const evidence = name ? entity.kpi_freshness?.[name] : null;
+                let value = original;
+                let state = 'Missing';
+                const unsupported = /Unsupported/.test(phase2Labels[key] || '');
+                if (unsupported) { value = null; state = 'Unsupported'; }
+                else if (suffix) {
+                    if (context.simulation_state === 'completed') {
+                        value = context.last_recorded_measurements?.[name]?.value ?? null;
+                        state = 'Missing';
+                    } else if (context.simulation_state !== 'running' || evidence?.status !== 'fresh') {
+                        value = null;
+                        state = ({stale:'Stale', previous_run:'Missing', unsupported:'Unsupported',
+                                  unavailable:'Unavailable', unknown:'Unavailable', clock_skew:'Unavailable'})[evidence?.status] || 'Missing';
+                    }
+                }
+                if (context.simulation_state === 'completed' && ['L3neighSINR_dB','L3neighSINR_CellId'].includes(key)) {
+                    const neighbors = [];
+                    for (const [recordName, point] of Object.entries(context.last_recorded_measurements || {})) {
+                        const match = recordName.match(new RegExp(`^ue_${entity.ue_id}_l3 neigh id (\\d+) \\(cellid\\)$`));
+                        if (!match || point.value <= 0) continue;
+                        const sinr = context.last_recorded_measurements[`ue_${entity.ue_id}_l3 neigh sinr ${match[1]}`];
+                        if (sinr?.value !== null && sinr?.value !== undefined && sinr.source_time === point.source_time)
+                            neighbors.push({cell:point.value, sinr:sinr.value});
+                    }
+                    neighbors.sort((a,b) => b.sinr-a.sinr);
+                    value = neighbors.length ? neighbors[0][key === 'L3neighSINR_dB' ? 'sinr' : 'cell'] : null;
+                }
+                // Final scheduler occupancy has a separate source from legacy DU estimates.
+                if (key === 'dlPrbUsage_percentage' && context.simulation_state !== 'running') {
+                    const window = context.scheduler_accounting?.cells?.[String(entity.cell_id)]?.window;
+                    value = context.simulation_state === 'completed' && window?.accounting_valid ? window.scheduled_occupancy_percent : null;
+                    state = 'Unavailable — see Slicing';
+                }
+                if (key === 'RRU_PrbUsedDl' && entity.cell_id !== undefined) {
+                    value = null; state = 'Unavailable — see KPI History';
+                }
+                const txSeen = context.simulation_state === 'completed' ? context.last_recorded_measurements?.[`cell-kpi-cell-${entity.cell_id}_pdcp_tx_trace_seen`]?.value : entity.Cell_PDCP_Tx_Trace_Seen;
+                if (['Cell_PDCP_Tx_Bytes','Cell_PDCP_Tx_Kbps','Cell_PDCP_Tx_Packets'].includes(key) && txSeen === 0) { value = null; state = 'Unverified — no TX trace coverage observed'; }
+                const line = document.createElement('div');
+                line.textContent = (phase2Labels[key] || key) + ': ';
+                const span = document.createElement('span'); span.className = 'value';
+                span.textContent = value === null || value === undefined || value === '' ? state : formatKpiNumber(value);
+                line.appendChild(span); box.appendChild(line);
+            }
+            return box.outerHTML;
+        }).join('');
+    }
+    function renderCompactKpis(data) {
+        document.getElementById('compact-kpi-status').textContent = data.simulation_state === 'completed'
+            ? 'Run completed · Recorded values (not live)'
+            : data.simulation_state === 'running' ? 'Live KPIs · Fresh measurements only'
+            : 'Simulation inactive · No live measurements';
+        document.getElementById('ueSourceData').innerHTML = formatAndDisplayCellData(data.ues || [], data);
+        document.getElementById('cellSourceData').innerHTML = formatAndDisplayCellData(data.cells || [], data);
+    }
+
+</script>
+
+<script>
+const phase2LiveSuffix = {
+ ErrTotalNbrDl:'tb.errtotalnbrdl.1.ueid', DRB_BufferSize_Qos:'drb.buffersize.qos.ueid',
+ RRU_PrbUsedDl:'rru.prbuseddl', TP_Combined_PDCP_ENDC_kbps:'drb.uethpdlpdcpbased.ueid',
+ TP_Combined_RLC_ENDC_kbps:'drb.uethpdl.ueid', QosFlow_PdcpPduVolumeDl:'qosflow.pdcppduvolumedl_filter',
+ PDCP_PDU_Volume:'qosflow_pdcppduvolumedl_filter_ueid(txpdcppdubytesnrrlc)',
+ Qos_PDCP_PDU:'drb_pdcppdunbrdl_qos_ueid(txpdcppdunrrlc)', PDCP_PDU:'tot_pdcpsdunbrdl_ueid(txdlpackets)',
+ PDCP_Throughput_kbps:'drb.pdcpsdubitratedl.ueid(pdcpthroughput)_v2',
+ PdcpSduDelayDl_ms_x_0_1:'drb.pdcpsdudelaydl.ueid(pdcp latency)',
+ Tx_Bytes:'drb.pdcpsduvolumedl_filter.ueid(txbytes)', L3servingSINR_dB:'l3 serving sinr',
+ DRB_Estab_Succ_5QI:'drb.estabsucc.5qi.ueid', MeanActiveUEsDownlink:'drb.meanactiveuedl',
+ TotNbrDlInitial:'tb.totnbrdlinitial', TotNbrDlInitial_16Qam:'tb.totnbrdlinitial.16qam',
+ TotNbrDlInitial_64Qam:'tb.totnbrdlinitial.64qam', TotNbrDlInitial_Qpsk:'tb.totnbrdlinitial.qpsk.ueid',
+ TotNbrDl:'tb.totnbrdl.1.ueid', energy_j:'energy_j', power_w:'power_w'
+};
+const phase2CellSources = {"Cell_PDCP_Tx_Bytes": ["cell-kpi", "pdcp_tx_bytes"], "Cell_PDCP_Tx_Kbps": ["cell-kpi", "pdcp_tx_kbps"], "Cell_PDCP_Tx_Packets": ["cell-kpi", "pdcp_tx_packets"], "Cell_PDCP_Rx_Packets": ["cell-kpi", "pdcp_rx_packets"], "Cell_PDCP_Delay_01ms": ["cell-kpi", "pdcp_delay_01ms"], "Cell_PDCP_Delay_Sum_ns": ["cell-kpi", "pdcp_delay_sum_ns"], "Cell_PDCP_Window_Start_ns": ["cell-kpi", "window_start_ns"], "Cell_PDCP_Window_End_ns": ["cell-kpi", "window_end_ns"], "Cell_PDCP_Tx_Trace_Seen": ["cell-kpi", "pdcp_tx_trace_seen"], "Cell_PDCP_Rx_Trace_Seen": ["cell-kpi", "pdcp_rx_trace_seen"], "Cell_PDCP_Observed_Bearers": ["cell-kpi", "observed_data_bearers"], "Serving_UE_SINR_Median_dB": ["cell-radio", "serving_ue_sinr_median_db"], "Serving_UE_SINR_Population": ["cell-radio", "serving_ue_sinr_population"], "Serving_UE_SINR_Window_Start_ns": ["cell-radio", "window_start_ns"], "Serving_UE_SINR_Window_End_ns": ["cell-radio", "window_end_ns"], "RRC_Context_Count": ["cell-radio", "rrc_context_count"]};
+const phase2Labels = {
+ Cell_PDCP_Tx_Bytes: "PDCP DL TX trace volume (bytes; trace cell)",
+ Cell_PDCP_Tx_Kbps: "PDCP DL TX trace rate (kbit/s; not app goodput)",
+ Cell_PDCP_Tx_Packets: "PDCP DL TX trace packets (count)",
+ Cell_PDCP_Rx_Packets: "PDCP DL RX delay population (packets)",
+ Cell_PDCP_Delay_01ms: "Packet-weighted PDCP RX delay (0.1 ms; RX trace cell)",
+ Cell_PDCP_Delay_Sum_ns: "PDCP RX delay sum (ns)",
+ Cell_PDCP_Window_Start_ns: "PDCP window start (sim ns)",
+ Cell_PDCP_Window_End_ns: "PDCP window end (sim ns)",
+ Cell_PDCP_Tx_Trace_Seen: "PDCP TX trace observed (1=yes; not serving-cell occupancy)",
+ Cell_PDCP_Rx_Trace_Seen: "PDCP RX trace observed (1=yes)",
+ Cell_PDCP_Observed_Bearers: "Observed data bearer pairs (IMSI/LCID >=3)",
+ Serving_UE_SINR_Median_dB: "Median own-cell UE SINR (dB; RRC-context cohort)",
+ Serving_UE_SINR_Population: "SINR population (UEs sampled in window)",
+ Serving_UE_SINR_Window_Start_ns: "SINR window start (sim ns)",
+ Serving_UE_SINR_Window_End_ns: "SINR window end (sim ns)",
+ RRC_Context_Count: "Observed RRC contexts (count)",
+ MeanActiveUEsDownlink: 'Observed RRC contexts (legacy source count)',
+ ErrTotalNbrDl: 'MAC retransmissions (count)', DRB_BufferSize_Qos: 'DL buffer (bytes)',
+ RRU_PrbUsedDl: 'Legacy symbol-derived RB estimate (RB; not final allocation)',
+ dlPrbUsage_percentage: 'Scheduled DL RB-symbol occupancy (%)',
+ TP_Combined_PDCP_ENDC_kbps: 'DU PDCP-derived rate (kbps)',
+ TP_Combined_RLC_ENDC_kbps: 'DU PDU-size/delay-derived rate (kbps; not application goodput)',
+ QosFlow_PdcpPduVolumeDl: 'MAC-derived volume counter (source units; not verified PDCP)',
+ PDCP_PDU_Volume: 'RLC transmit volume (kbit)', Qos_PDCP_PDU: 'RLC PDU count',
+ PDCP_PDU: 'PDCP packet count', PDCP_Throughput_kbps: 'PDCP throughput (kbps; LCID 3)',
+ PdcpSduDelayDl_ms_x_0_1: 'PDCP delay (0.1 ms units; not end-to-end)',
+ DRB_Estab_Succ_5QI: 'Observed DRB map size (count)', Tx_Bytes: 'Transmitted volume (bytes)',
+ Cell_Average_Latency_ms_x_0_1: 'Cell PDCP delay — Unsupported',
+ LTE_Cell_PDCP_Volume: 'Cell PDCP volume — Unsupported', serving_sinr: 'Cell aggregate SINR — Unsupported',
+ es_power: 'Estimated model power (W)',
+ TotNbrDlInitial:'Initial DL transmissions (count)', TotNbrDlInitial_16Qam:'Initial 16-QAM DL transmissions (count)',
+ TotNbrDlInitial_64Qam:'Initial 64-QAM DL transmissions (count)', TotNbrDlInitial_Qpsk:'Initial QPSK DL transmissions (count)',
+ TotNbrDl:'DL transmissions (count)', L3servingSINR_dB:'Serving SINR (dB)',
+ L3neighSINR_dB:'Best observed neighbor SINR (dB)', L3neighSINR_CellId:'Best observed neighbor cell ID',
+ es_state: 'Energy-saving state — Unsupported', maxec: 'Matched baseline — Unsupported',
+ totalcurrec: 'Per-cell comparison total — Unsupported', energy_j: 'Cumulative model energy (J)', power_w: 'Estimated power (W)'
+};
+let historySelection = new URLSearchParams(window.location.search).get('history_run') || 'auto';
+function formatKpiNumber(value) {
+ return typeof value === 'number' ? value.toLocaleString('en-US', {maximumFractionDigits: 4}) : String(value);
+}
+let phase2Request = 0;
+let historyPlot = null;
+function historyLabel(name) {
+ const suffix = name.replace(/^ue_[0-9]+_/, '').replace(/^(du|cu-up|cu-cp|cell-kpi|cell-radio)-cell-[0-9]+_/, '');
+ const labels = {
+ "pdcp_tx_bytes": "PDCP DL TX trace volume (bytes; trace cell)",
+ "pdcp_tx_kbps": "PDCP DL TX trace rate (kbit/s; not app goodput)",
+ "pdcp_tx_packets": "PDCP DL TX trace packets (count)",
+ "pdcp_rx_packets": "PDCP DL RX delay population (packets)",
+ "pdcp_delay_01ms": "Packet-weighted PDCP RX delay (0.1 ms; RX trace cell)",
+ "pdcp_delay_sum_ns": "PDCP RX delay sum (ns)",
+ "window_start_ns": "PDCP window start (sim ns)",
+ "window_end_ns": "PDCP window end (sim ns)",
+ "pdcp_tx_trace_seen": "PDCP TX trace observed (1=yes; not serving-cell occupancy)",
+ "pdcp_rx_trace_seen": "PDCP RX trace observed (1=yes)",
+ "observed_data_bearers": "Observed data bearer pairs (IMSI/LCID >=3)",
+ "serving_ue_sinr_median_db": "Median own-cell UE SINR (dB; RRC-context cohort)",
+ "serving_ue_sinr_population": "SINR population (UEs sampled in window)",
+ "window_start_ns": "SINR window start (sim ns)",
+ "window_end_ns": "SINR window end (sim ns)",
+ "rrc_context_count": "Observed RRC contexts (count)",
+ 'drb.meanactiveuedl': 'Observed RRC contexts (legacy source count)',
+  'rru.prbuseddl': 'Legacy symbol-derived RB estimate (RB; not final occupancy)',
+  'dlprbusage': 'Legacy DU PRB estimate (%; not final occupancy)',
+  'qosflow.pdcppduvolumedl_filter': 'MAC-derived volume counter (source units)',
+  'qosflow_pdcppduvolumedl_filter_ueid(txpdcppdubytesnrrlc)': 'RLC transmit volume (kbit)',
+  'drb_pdcppdunbrdl_qos_ueid(txpdcppdunrrlc)': 'RLC PDU count',
+  'drb.pdcpsdudelaydl.ueid(pdcp latency)': 'PDCP delay (0.1 ms units; not end-to-end)',
+  'drb.pdcpsdubitratedl.ueid(pdcpthroughput)_v2': 'PDCP throughput (kbps; LCID 3)',
+  'l3 serving sinr': 'Serving SINR (dB)',
+  'drb.buffersize.qos.ueid': 'DL buffer (bytes)',
+  'drb.uethpdl.ueid': 'DU PDU-size/delay-derived rate (kbps; not application goodput)',
+  'drb.uethpdlpdcpbased.ueid': 'DU PDCP-derived rate (kbps)',
+  'drb.estabsucc.5qi.ueid': 'Observed DRB map size (count)',
+  'drb.pdcpsduvolumedl_filter.ueid(txbytes)': 'Transmitted volume (bytes)',
+  'tot_pdcpsdunbrdl_ueid(txdlpackets)': 'PDCP packet count',
+  'drb.meanactiveuedl': 'Active DL UEs (count)',
+  'drb.pdcpsdudelaydl (cellaveragelatency)': 'Cell PDCP delay (0.1 ms units) — Unsupported',
+  'm_pdcpbytesdl (celldltxvolume)': 'Cell PDCP volume — Unsupported'
+ };
+ if (/^tb\./.test(suffix)) return suffix + ' (count)';
+ if (/^l3 neigh sinr/.test(suffix)) return suffix + ' (dB)';
+ if (/^l3 neigh id/.test(suffix)) return suffix + ' (source cell marker; negative denotes serving cell)';
+ return labels[suffix] || suffix;
+}
+function historyScope(metric) { return metric.cell_id === null ? 'Cell association unrecorded' : 'Cell ' + metric.cell_id; }
+function renderHistoricalCards(data) {
+ for (const [id, ueMode] of [['history-ue-data', true], ['history-cell-data', false]]) {
+  const target = document.getElementById(id); target.replaceChildren();
+  const caption = document.createElement('p'); caption.textContent = 'Recorded historical values · Run ID ' + data.run.id; target.appendChild(caption);
+  const groups = new Map();
+  for (const metric of data.metrics || []) {
+   const isUe = metric.measurement.startsWith('ue_'); if (isUe !== ueMode) continue;
+   const key = historyScope(metric) + (isUe ? ' · UE ' + metric.measurement.split('_')[1] : '');
+   if (!groups.has(key)) { const box = document.createElement('div'); box.className = 'object-box'; const heading = document.createElement('strong'); heading.textContent = key; box.appendChild(heading); target.appendChild(box); groups.set(key, box); }
+   const line = document.createElement('p'); line.textContent = historyLabel(metric.measurement) + ': ' + metric.state + (metric.state === 'recorded' ? ' · Last ' + formatKpiNumber(metric.last) + ' · Peak ' + formatKpiNumber(metric.peak) + ' · Average ' + formatKpiNumber(metric.average) + ' · Source ' + new Date(metric.source_timestamp_ms).toISOString() : ''); groups.get(key).appendChild(line);
+  }
+ }
+}
+async function refreshRunHistory() {
+ const request = ++phase2Request;
+ try {
+  const response = await fetch('/kpi-runs');
+  if (!response.ok) throw Error();
+  const payload = await response.json();
+  const select = document.getElementById('phase2-run');
+  select.replaceChildren(new Option('Latest recorded run', 'auto'));
+  for (const run of payload.runs) select.add(new Option(run.start_kst + ' · Run ID ' + run.id, run.id));
+  select.value = historySelection;
+  const id = historySelection === 'auto' ? payload.runs[0]?.id : historySelection;
+  document.getElementById('phase2-run-id').textContent = payload.current ? 'Current simulation Run ID: ' + payload.current.id : 'Current simulation Run ID unavailable';
+  if (!id) { document.getElementById('phase2-summary').textContent = 'Unavailable — no verified archived run. Legacy boundaries are not inferred.'; return; }
+  const result = await fetch('/kpi-history?run_id=' + encodeURIComponent(id));
+  if (!result.ok) throw Error();
+  const data = await result.json();
+  if (request !== phase2Request) return;
+  if (data.run) renderHistoricalCards(data);
+  if (!data.run) { for (const id of ['history-ue-data','history-cell-data']) document.getElementById(id).textContent = 'Unavailable — selected run has no verified archived boundaries'; }
+  document.getElementById('phase2-summary').textContent = data.run ? data.run.start_kst + ' · Run ID ' + id + ' · ' + data.run.state + ' · Recorded history; live freshness is separate' : 'Unavailable';
+  const body = document.getElementById('phase2-metrics'); body.replaceChildren();
+  for (const metric of data.metrics || []) {
+   const row = body.insertRow();
+   for (const value of [historyScope(metric), metric.measurement, historyLabel(metric.measurement), metric.state, metric.last === null ? '—' : formatKpiNumber(metric.last), metric.peak === null ? '—' : formatKpiNumber(metric.peak), metric.average === null ? '—' : formatKpiNumber(metric.average), metric.source_timestamp_ms === null ? '—' : new Date(metric.source_timestamp_ms).toISOString()]) row.insertCell().textContent = value;
+  }
+  const rawDetails = document.getElementById('history-raw-details');
+  const drawSamples = () => {
+   const samples = document.getElementById('history-samples'); samples.replaceChildren();
+   if (!rawDetails.open) return;
+   for (const metric of data.metrics || []) for (const point of metric.series || []) {
+    const row = samples.insertRow();
+    for (const value of [historyScope(metric), metric.measurement, new Date(point.source_timestamp_ms).toISOString(), point.ingested_at_ms == null ? 'Unavailable' : new Date(point.ingested_at_ms).toISOString(), formatKpiNumber(point.value)]) row.insertCell().textContent = value;
+   }
+  };
+  rawDetails.ontoggle = drawSamples; drawSamples();
+  const metricSelect = document.getElementById('phase2-metric');
+  const previous = metricSelect.value; metricSelect.replaceChildren();
+  (data.metrics || []).forEach((metric, index) => metricSelect.add(new Option(historyScope(metric) + ' · ' + metric.measurement, String(index))));
+  if ([...metricSelect.options].some(option => option.value === previous)) metricSelect.value = previous;
+  const draw = () => {
+   if (historyPlot) historyPlot.destroy();
+   const metric = data.metrics?.[Number(metricSelect.value)];
+   if (!metric) return;
+   historyPlot = new Chart(document.getElementById('phase2-series'), {type:'line', data:{datasets:[{label:historyLabel(metric.measurement), data:metric.series.map(point => ({x:(point.source_timestamp_ms-data.run.start_ms)/1000, y:point.value})), pointRadius:1}]}, options:{animation:false, maintainAspectRatio:false, scales:{x:{type:'linear',title:{display:true,text:'Simulation time (s)'}}, y:{title:{display:true,text:historyLabel(metric.measurement)}}}}});
+  };
+  metricSelect.onchange = draw; draw();
+ } catch (_) { document.getElementById('phase2-summary').textContent = 'Unavailable — historical store could not be read'; }
+}
+document.addEventListener('DOMContentLoaded', () => {
+ for (const name of ['chart','data','es','slicing']) document.getElementById(name+'-tab').addEventListener('click', () => {
+  document.getElementById('history-content').classList.remove('active');
+  document.getElementById('history-tab').classList.remove('active');
+ });
+ document.getElementById('history-tab').addEventListener('click', () => {
+  for (const name of ['chart','data','es','slicing']) {
+   document.getElementById(name+'-content').classList.remove('active');
+   document.getElementById(name+'-tab').classList.remove('active');
+  }
+  document.getElementById('chart-content').style.display = 'none';
+  document.getElementById('history-content').classList.add('active');
+  document.getElementById('history-tab').classList.add('active');
+  if (historyPlot) historyPlot.resize();
+ });
+ const panel = document.createElement('section'); panel.id = 'phase2-history';
+ panel.innerHTML = '<h2>KPI History</h2><p id="phase2-run-id"></p><label>Simulation start (KST): <select id="phase2-run"></select></label><p id="phase2-summary"></p><p>Missing: no recorded sample. Unsupported: no producer measurement. Unavailable: retrieval or verified run evidence unavailable. Averages are arithmetic means of recorded reports, not packet-weighted aggregates. Energy and unsupported cell aggregates are not reconstructed here.</p><h3>Recorded time series</h3><select id="phase2-metric"></select><div class="history-chart"><canvas id="phase2-series"></canvas></div><h3>Complete measurement summary</h3><div class="history-table"><table><thead><tr><th>Scope</th><th>Legacy measurement</th><th>Meaning / units</th><th>State</th><th>Last</th><th>Peak</th><th>Average</th><th>Last source timestamp (UTC)</th></tr></thead><tbody id="phase2-metrics"></tbody></table></div><h3>Historical UE measurements</h3><div id="history-ue-data"></div><h3>Historical cell measurements</h3><div id="history-cell-data"></div><details id="history-raw-details"><summary>Raw recorded samples — source and ingestion timestamps</summary><div class="history-table"><table><thead><tr><th>Scope</th><th>Measurement</th><th>Source UTC</th><th>Ingested UTC</th><th>Value</th></tr></thead><tbody id="history-samples"></tbody></table></div></details>';
+ document.getElementById('history-content').appendChild(panel);
+ document.getElementById('phase2-run').onchange = event => { historySelection = event.target.value; const url = new URL(window.location.href); url.searchParams.set('history_run', historySelection); window.history.replaceState(null, '', url); invalidateGridSelection(); refreshRunHistory(); };
+ refreshRunHistory(); setInterval(refreshRunHistory, 5000);
+});
+</script>
+
+</body>
+</html>

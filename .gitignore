@@ -1,9 +1,21 @@
+.env.v2.1
+config/open5gs.env
+runtime-secrets/
+runtime-lifecycle/
 logs/
 telemetry/
-runtime-lifecycle/
 runtime-config/simulation.env
 __pycache__/
-*.pyc
-.env
-*.log
-release/publish-*.log
+*.py[cod]
+.context-probe-*/
+.open5gs-build-context.*/
+.security-test-image.tar
+security-test.Dockerfile
+release-canary.txt
+
+# Local runtime/generated files
+/runtime-config/simulation.env
+/scripts/__pycache__/
+/runtime-secrets/
+/.env.v2.1
+/config/open5gs.env
