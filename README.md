@@ -101,24 +101,37 @@ Open5GS supplies core session and S-NSSAI context. The RAN maps that context to 
 
 Compatibility is tied to the candidate images and configuration. The staged source tree is not a complete from-source build bundle; it should not be generalized to arbitrary ns-3, mmWave, Open5GS, FlexRIC or Docker versions.
 
-## Quick start with Docker
+## Quick Start
 
-### Release status and v2.1 install path
+**Requirements:** Ubuntu/Linux (x86_64), Docker Engine, Docker Compose v2, and Git.
 
-The v2.1 GitHub branch/release and Docker Hub tags have not been verified or published. The staged pull-only Compose file uses **proposed** `shakirulewu/oran-portable` image tags documented in `docs/IMAGE-MAPPING.md`; tag existence and digests remain pending. Fresh-PC validation is outstanding.
-
-The staged package includes a version-specific pull-only Compose file. Its image references are deliberately gated until the registry has been checked. On a separate Linux host with Docker Engine and the Compose v2 plugin:
+### Clone the repository
 
 ```bash
-./scripts/setup-v2.1.sh
-# Review local files. Set the gate to 1 only after verifying every proposed tag.
-sed -i 's/^PORTABLE_REGISTRY_TAGS_VERIFIED=0$/PORTABLE_REGISTRY_TAGS_VERIFIED=1/' .env.v2.1
-./scripts/run-v2.1.sh
+git clone -b portable-v2.1 https://github.com/shakirul6996/oran-portable-slicing.git
+cd oran-portable-slicing
 ```
 
-The staged source/Dockerfiles are not a complete reproducible from-source build package. See `docs/BUILD-NOTES.md`. Do not set the registry gate until the proposed image tags and immutable digests are verified.
+### First-time setup
 
-`setup-v2.1.sh` creates a random local InfluxDB password and fresh subscriber keys without printing them. Keep `.env.v2.1`, `config/open5gs.env` and `runtime-secrets/` private. The Open5GS image must also be inspected to ensure no historical subscriber database exists in its layers.
+Docker images and local configuration are prepared automatically when the simulator starts. No separate setup command is required.
+
+### Start the simulator
+
+```bash
+chmod +x run.sh
+./run.sh
+```
+
+### Open the dashboard
+
+The dashboard opens automatically when a desktop browser is available:
+
+http://127.0.0.1:8000
+
+Click **Start New** to launch a simulation.
+
+> **Release status:** v2.1 is a published candidate. Fresh-PC installation validation is pending.
 
 ### Services and startup behavior
 
