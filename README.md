@@ -2,11 +2,11 @@
 
 ## An Extended Version of ns-O-RAN-flexric with Open5GS Integration and Network Slicing Support
 
-![Release preparation](https://img.shields.io/badge/release-v2.1%20preparation-blue)
+![Release candidate](https://img.shields.io/badge/release-v2.1%20candidate-blue)
 ![PC2 candidate validation](https://img.shields.io/badge/PC2%20candidate-runtime%20evidence-green)
 ![Fresh PC validation](https://img.shields.io/badge/fresh%20PC-validation%20pending-orange)
 
-> **Release status:** v2.1 is an unpublished candidate package. Proposed Docker Hub tags are listed in `docs/IMAGE-MAPPING.md`, but registry existence/digests and fresh-PC installation have not been verified. Runtime results below refer to the PC2 candidate, not a fresh-PC run.
+> **Release status:** v2.1 is a published release candidate. The Docker images are published, including the corrected GUI image `gui-v2.1.1`. Fresh-PC installation and end-to-end simulation acceptance are not yet complete.
 
 This project extends the [ns-O-RAN-flexric](https://github.com/Orange-OpenSource/ns-O-RAN-flexric) simulation environment with an Open5GS 5G Core, runtime RAN slice policies, a feasibility-aware mmWave scheduler, run-aware KPI collection, and a web dashboard. The project builds on upstream ns-3/mmWave and FlexRIC functionality; it is not an original NORI or 5G-LENA implementation.
 

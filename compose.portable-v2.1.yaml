@@ -113,7 +113,7 @@ services:
 
   gui:
     container_name: oran-portable-gui
-    image: ${GUI_IMAGE:-shakirulewu/oran-portable:gui-v2.1}
+    image: ${GUI_IMAGE:-shakirulewu/oran-portable:gui-v2.1.1}
     pull_policy: always
     platform: linux/amd64
     network_mode: host
@@ -145,7 +145,7 @@ services:
 
   gui-bridge:
     container_name: oran-portable-gui-bridge
-    image: ${GUI_IMAGE:-shakirulewu/oran-portable:gui-v2.1}
+    image: ${GUI_IMAGE:-shakirulewu/oran-portable:gui-v2.1.1}
     pull_policy: always
     platform: linux/amd64
     restart: unless-stopped
@@ -163,7 +163,7 @@ services:
 
   gui-pusher:
     container_name: oran-portable-gui-pusher
-    image: ${GUI_IMAGE:-shakirulewu/oran-portable:gui-v2.1}
+    image: ${GUI_IMAGE:-shakirulewu/oran-portable:gui-v2.1.1}
     pull_policy: always
     platform: linux/amd64
     restart: unless-stopped
