@@ -18,6 +18,11 @@ PY
 else
   chmod 600 .env.v2.1
 fi
+# Migrate only the superseded default GUI tag. Do not override custom image pins.
+if grep -qx 'GUI_IMAGE=shakirulewu/oran-portable:gui-v2.1' .env.v2.1; then
+  sed -i 's|^GUI_IMAGE=shakirulewu/oran-portable:gui-v2.1$|GUI_IMAGE=shakirulewu/oran-portable:gui-v2.1.1|' .env.v2.1
+  echo "Migrated legacy GUI tag to gui-v2.1.1."
+fi
 if grep -qx 'INFLUXDB_PASSWORD=GENERATED_BY_SETUP' .env.v2.1; then
   python3 - <<'PY'
 from pathlib import Path
@@ -48,4 +53,4 @@ fi
 chmod 600 runtime-secrets/subscriber_db.csv
 
 echo "v2.1 local configuration prepared. Subscriber credentials are installation-local and were not displayed."
-echo "Review .env.v2.1 and config/open5gs.env before startup; image tags remain registry-pending."
+echo "Review .env.v2.1 and config/open5gs.env before startup; release-candidate fresh-PC acceptance remains pending."
