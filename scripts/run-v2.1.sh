@@ -23,13 +23,13 @@ fi
 "${compose[@]}" up -d --no-build open5gs flexric influxdb gui gui-bridge gui-pusher
 # Create the one-use-gated RAN container without starting it. GUI Start New
 # remains the only normal path that starts this container.
-"${compose[@]}" --profile simulation create --no-build --no-deps --force-recreate ns3-ran
+"${compose[@]}" --profile simulation up --no-start --no-build --no-deps --force-recreate --pull never ns3-ran
 if grep -qx 'PC2_ENABLE_TRAFFIC=1' .env.v2.1; then
   if [[ "$(docker inspect -f '{{.State.Running}}' oran-portable-demo-traffic 2>/dev/null || true)" == "true" ]]; then
     echo "ERROR: demo traffic is running; stop it through GUI before upgrading." >&2
     exit 5
   fi
-  "${compose[@]}" --profile demo-traffic create --no-build --no-deps --force-recreate demo-traffic
+  "${compose[@]}" --profile demo-traffic up --no-start --no-build --no-deps --force-recreate --pull never demo-traffic
 fi
 
 echo "Infrastructure is up; ns3-ran and optional demo-traffic are created but not running."
