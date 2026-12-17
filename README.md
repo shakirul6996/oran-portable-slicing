@@ -25,6 +25,7 @@ The README structure follows the comprehensive technical-documentation approach 
 - [Dashboard](#dashboard-and-screenshots)
 - [KPIs](#runtime-kpis-and-monitoring)
 - [Validation](#pc2-runtime-validation)
+- [Fresh-PC acceptance report](docs/validation/fresh-pc-v2.1-acceptance.md)
 - [Troubleshooting](#troubleshooting)
 - [Documentation and release notes](#documentation-and-release-notes)
 - [Acknowledgments and license](#upstream-acknowledgment-licensing-and-contact)
@@ -41,7 +42,7 @@ The work extends the ns-O-RAN-flexric base with these project contributions:
 3. **Feasibility-aware scheduling:** a bounded two-pass procedure that checks slice-limited RB/TB/RLC feasibility, then considers legal shared downlink symbol-span uplift using the scheduler's AMC and RLC grant path.
 4. **FlexRIC integration:** E2 Setup, E2SM-KPM indications, and E2SM-RC slice-control requests are supported by the integrated source. A control ACK is evidence of control-message handling; scheduler logs are used separately to verify an observed target update.
 5. **KPI and dashboard pipeline:** telemetry ingestion, run-aware historical queries, freshness-aware live presentation, scheduler windows, and compact dashboard views.
-6. **Portable deployment:** Docker Compose definitions, pinned build inputs, and lifecycle-gated simulation startup are provided. The current PC2 Compose file is a local source-build definition; it is not yet the published v2.1 pull-only installer.
+6. **Portable deployment:** Docker Compose definitions, pinned build inputs, and lifecycle-gated simulation startup are provided. The published v2.1 pull-only installer is `compose.portable-v2.1.yaml`; the PC2 development environment remains separate.
 
 The platform does **not** implement a GNN, a Non-RT RIC optimizer, or complete joint Core–RAN policy management. The Near-RT xApp changes RAN slice targets; it does not coordinate Open5GS PCF/SMF policy or perform end-to-end Core–RAN optimization.
 
@@ -57,7 +58,7 @@ The platform does **not** implement a GNN, a Non-RT RIC optimizer, or complete j
 | Feasibility-aware DL scheduling | Slice-constrained PF allocation, AMC-derived TB checks, RLC grant feasibility and bounded symbol uplift | Candidate logs include `[DL-SYMBOL-PLAN]` and planned/final share comparisons. Runtime benefits are not claimed without matched comparisons. |
 | Run lifecycle | Infrastructure starts independently; GUI Start New owns simulation launch; Stop and Reset update lifecycle state | The current launcher and lifecycle integration are in the source tree. Fresh-PC behavior remains to be accepted. |
 | KPI history | Run-scoped measurements with source timestamps and separately tracked ingestion progress | Historical run selection and charts are implemented. Supported metrics and limitations are listed below. |
-| Docker deployment | Compose services for core, RIC, database, GUI, bridge, pusher and gated RAN/traffic containers | Current Compose references local image names and builds. v2.1 registry names/tags are not yet assigned. |
+| Docker deployment | Compose services for core, RIC, database, GUI, bridge, pusher and gated RAN/traffic containers | The v2.1 installer references published Docker Hub tags. Clean-PC functional acceptance is pending. |
 
 ## How it works
 
@@ -93,11 +94,11 @@ Open5GS supplies core session and S-NSSAI context. The RAN maps that context to 
 |---|---|---|
 | ns-3 mmWave and ns-O-RAN-flexric base | Discrete-event simulation, radio stack and O-RAN integration base | Source overlays are included in this staging package; complete build archives are not. See `docs/BUILD-NOTES.md`. |
 | Integrated scenario | Open5GS registration/session setup, slice binding and application traffic setup | `source/ns3-updates/scratch/scenario-zero-slicing.cc` |
-| FlexRIC | Near-RT RIC and E2 interface | Proposed image reference is listed in `docs/IMAGE-MAPPING.md`; registry digest remains pending. |
-| Open5GS | 5G Core | Source preparation identifies v2.7.6 and commit `d9d3abdd480be96fac3bc8a997e83446648763ca`; safe v2.1 image still requires verification. |
+| FlexRIC | Near-RT RIC and E2 interface | Published `shakirulewu/oran-portable:flexric-v2.1` candidate; record digest during acceptance. |
+| Open5GS | 5G Core | Source preparation identifies v2.7.6 and commit `d9d3abdd480be96fac3bc8a997e83446648763ca`; published candidate `open5gs-v2.1` requires fresh-PC acceptance. |
 | InfluxDB | KPI storage | Staged Compose pins an InfluxDB image digest. |
-| GUI, bridge and pusher | Lifecycle controls, visualization and telemetry ingestion | All three use one proposed `gui-v2.1` reference in `compose.portable-v2.1.yaml`. |
-| Docker platform | Compose deployment | Staged Compose targets `linux/amd64`. |
+| GUI, bridge and pusher | Lifecycle controls, visualization and telemetry ingestion | All three use `shakirulewu/oran-portable:gui-v2.1.1` in `compose.portable-v2.1.yaml`. |
+| Docker platform | Compose deployment | Published pull-only Compose targets `linux/amd64`. |
 
 Compatibility is tied to the candidate images and configuration. The staged source tree is not a complete from-source build bundle; it should not be generalized to arbitrary ns-3, mmWave, Open5GS, FlexRIC or Docker versions.
 
@@ -135,13 +136,13 @@ Click **Start New** to launch a simulation.
 
 ### Services and startup behavior
 
-The startup script pulls and starts `open5gs`, `flexric`, `influxdb`, `gui`, `gui-bridge` and `gui-pusher`. It creates `ns3-ran` in a non-running state under the `simulation` profile. If enabled, it also creates the optional `demo-traffic` container without starting it. The dashboard listens at `http://127.0.0.1:8000`.
+The startup script pulls `open5gs`, `flexric`, `influxdb`, the corrected `gui-v2.1.1` for GUI/bridge/pusher, and `ns3-v2.1`. It starts infrastructure and recreates the gated `ns3-ran` container in a non-running state under the `simulation` profile, refusing to interrupt an actively running RAN. If enabled, it also creates the optional `demo-traffic` container without starting it. The dashboard listens at `http://127.0.0.1:8000`.
 
 This setup mounts the Docker socket into the GUI so it can manage the gated simulation container. Use it on a trusted research host; it is not a hardened multi-tenant or public-facing deployment. InfluxDB is bound to loopback, and persistent named volumes retain database and Open5GS state.
 
 ## Running simulations through the GUI
 
-1. Start the prepared infrastructure with `./scripts/run-v2.1.sh` after image verification.
+1. Start the prepared infrastructure with `./run.sh` (it performs configuration setup and pulls the published images).
 2. Open `http://127.0.0.1:8000` on the host.
 3. Review the simulation configuration and choose a scenario, seed/run values, cell/UE counts, radio settings and traffic parameters.
 4. Select **Start New**. The backend creates a run identity and launches the ns-3 scenario; optional traffic starts through the configured lifecycle path when readiness conditions are satisfied.
@@ -220,8 +221,14 @@ Candidate run summaries and their evidence limitations are recorded in [`docs/va
 
 ## Troubleshooting
 
+> **Fresh-PC candidate caveat (17 December 2026):** PC1 and a colleague's host exposed an old GUI tag in `.env.v2.1.example`, omitted ns-3 image pull and stale ns-3 container reuse. These installer gaps have been patched in `portable-v2.1` but the revised one-command workflow has **not yet passed** a complete clean-PC acceptance test. PC1 additionally ran out of disk space, after which MongoDB aborted on a log-write failure; `docker restart oran-portable-open5gs` recovered MongoDB. Do not treat `POST /start_simulation 200` as a completed ns-3 run. See the [acceptance report](docs/validation/fresh-pc-v2.1-acceptance.md).
+
+
 | Symptom | Checks |
 |---|---|
+| Old GUI image `gui-v2.1` is selected | Pull the latest `portable-v2.1` release scripts and use `./run.sh`; `setup-v2.1.sh` migrates the exact superseded default pin to `gui-v2.1.1`. Custom pins are not overwritten. |
+| Old ns-3 `:final` image persists | Release script now explicitly pulls `ns3-v2.1` and recreates stopped/created gated ns-3 containers; active RAN runs are protected. |
+| MongoDB `127.0.0.1:27017` connection refused | Check free disk space and Open5GS logs; a log-write failure can terminate mongod despite core processes being up. Protect volumes. |
 | Dashboard is unavailable | Confirm the GUI container is healthy and port 8000 is available on loopback. Inspect the GUI service logs. The current Compose file uses host networking. |
 | Dashboard loads but no simulation is running | This is expected after infrastructure startup. `scripts/run-v2.1.sh` creates `ns3-ran` but does not run the scenario. Use **Start New** in the GUI. |
 | Start New cannot launch the RAN | Confirm Open5GS health, FlexRIC startup, the Created state of `ns3-ran`, writable lifecycle/log/telemetry mounts, and the GUI's Docker socket access. Do not manually run the scenario entrypoint around the GUI launch gate. |
@@ -238,12 +245,12 @@ Useful references in this package include [`docs/`](docs/) and [`compose.portabl
 | Document | Contents |
 |---|---|
 | [`docs/BUILD-NOTES.md`](docs/BUILD-NOTES.md) | Pull-only installation boundary and source-build limitations. |
-| [`docs/IMAGE-MAPPING.md`](docs/IMAGE-MAPPING.md) | Proposed image tags and verification requirements. |
+| [`docs/IMAGE-MAPPING.md`](docs/IMAGE-MAPPING.md) | Image-tag mapping and digest verification requirements; older staging notes may remain. |
 | [`docs/LICENSING.md`](docs/LICENSING.md) | Upstream license/notice inventory. |
 | [`docs/validation/pc2-candidate-summary.md`](docs/validation/pc2-candidate-summary.md) | Candidate evidence summary and provenance limits. |
 | [`docs/PUBLISHING-CHECKLIST.md`](docs/PUBLISHING-CHECKLIST.md) | Guarded future branch/image publication steps. |
 
-The release changelog and manifest are included as candidate artifacts. Image identifiers, registry digests, screenshots and fresh-PC results remain pending. Identify v2.1 as recommended/latest only after published images pass a clean-PC installation and acceptance run.
+The release changelog and manifest are candidate artifacts. Registry digests, reviewed screenshots and successful fresh-PC end-to-end results remain pending. See [fresh-PC acceptance report](docs/validation/fresh-pc-v2.1-acceptance.md). Identify v2.1 as recommended/latest only after published images pass a clean-PC installation and acceptance run.
 
 ## Upstream acknowledgment, licensing and contact
 
@@ -257,12 +264,12 @@ For project questions, use the [existing GitHub repository](https://github.com/s
 
 Before publishing, complete and record each item:
 
-1. **Verify Git state and branch names.** Query local and remote branches, confirm the current clean release worktree, then prepare `portable-v2.1` as a separate branch. Preserve `main`, the existing portable branch and `portable-v2` without rewriting or merging into them. The current local checkout is dirty and the remote branch listing could not be verified during README preparation; no release branch was created here.
+1. **Verify Git state and branch names.** Use the existing `portable-v2.1` release-candidate branch and confirm local state before testing. Preserve `main`, `portable-final` and `portable-v2`; do not rewrite or merge them.
 2. **Review release contents.** Include only reviewed source and documentation. Exclude credentials, private subscriber/authentication data, environment files, raw runtime logs, private telemetry, Docker snapshots and `audit/.../restricted/` evidence.
 3. **Resolve license and source artifacts.** Add appropriate upstream notices and a clear top-level license decision. Confirm that a fresh clone has every distributable source/dependency artifact or a documented, hash-verified acquisition process.
-4. **Finalize image references.** Verify that the proposed names in `docs/IMAGE-MAPPING.md` are available, record immutable digests/platforms, and confirm GUI/Bridge/Pusher share one image digest. Do not overwrite existing tags.
+4. **Finalize image references.** Published candidate tags are `open5gs-v2.1`, `flexric-v2.1`, `ns3-v2.1` and `gui-v2.1.1`. Verify availability and record immutable digests/platforms; GUI/Bridge/Pusher must share one image digest. Do not overwrite existing tags.
 5. **Publish a pull-only Compose package.** Confirm it has no local `build:` requirement, uses the published image digests/tags, documents safe environment-template creation, preserves persistent volumes, and starts infrastructure without automatically executing ns-3.
 6. **Validate on a separate PC.** Clone the unchanged repository URL and use only the published v2.1 image package. Verify infrastructure startup, idle grid, GUI Start/Stop/Reset, normal completion, a 5-UE and a 10-UE run, Open5GS registration and sessions, N2/N3 traffic, E2/KPM/RC evidence, KPI history/freshness, slice accounting, and rollback.
-7. **Publish and update status.** Only after acceptance, publish the separate GitHub v2.1 release/branch and Docker Hub tags, record image digests and checksums, add the changelog and clean-PC results, then mark v2.1 recommended/latest stable.
+7. **Publish and update status.** The candidate branch and Docker Hub tags already exist. After successful acceptance, record image digests/checksums, add evidence and changelog, then mark v2.1 recommended/latest stable.
 
-The release-specific commands, image identifiers, screenshots and fresh-PC results remain to be verified. The existing `portable-v2` branch and its published-paper reference must remain unchanged.
+Release commands and published tag references are documented; image digests, reviewed screenshots and successful fresh-PC results remain to be verified. The existing `portable-v2` branch and its published-paper reference must remain unchanged.
