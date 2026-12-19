@@ -398,7 +398,7 @@ async def start_simulation(request: Request):
             # Never create a container or pull an image from this endpoint.
             import time
             senders = client.containers.list(all=True, filters={"label": [
-                "com.docker.compose.project=oran-portable",
+                "com.docker.compose.project=oran-portable-v211",
                 "com.docker.compose.service=demo-traffic",
             ]}) if os.getenv('PC2_ENABLE_TRAFFIC', '1') == '1' else []
             if len(senders) > 1:
