@@ -5,6 +5,7 @@ import signal
 import socket
 import subprocess
 import sys
+import time
 
 sys.path.insert(0, '/lifecycle')
 from pc2_lifecycle import consume, read, write
@@ -17,7 +18,7 @@ def launch(kind, program, container_id=None):
         write(kind, {'container_id': identity, 'state': 'idle'})
         print('[LIFECYCLE] Simulation inactive; no current GUI Start request', flush=True)
         return 0
-    value = dict(request, state='running')
+    value = dict(request, state='running', started_at=time.time())
     write(kind, value)
     print(f"[LIFECYCLE] GUI Start kind={kind} run_id={request['run_id']}", flush=True)
     child = None
@@ -50,6 +51,7 @@ def launch(kind, program, container_id=None):
         value.update(state='failed', exit_code=1)
         raise
     finally:
+        value['finished_at'] = time.time()
         write(kind, value)
         for sig, handler in previous.items():
             signal.signal(sig, handler)

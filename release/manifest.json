@@ -1,0 +1,149 @@
+{
+  "release": "2.1.1",
+  "release_state": "CANDIDATE_BLOCKED",
+  "stable_or_latest": false,
+  "repository": "https://github.com/shakirul6996/oran-portable-slicing",
+  "intended_branch": "portable-v2.1",
+  "staging_path": "release-staging/portable-v2.1.1",
+  "publication": {
+    "github_published": false,
+    "dockerhub_published_from_this_staging": false,
+    "fresh_pc_validated": false,
+    "blocked_reasons": [
+      "Current Docker daemon image identities could not be inspected from this workspace.",
+      "The final ns-3 image has not been built; the staged overlay expects a local-only runtime base image.",
+      "New GUI and ns-3 registry manifest digests are unverified.",
+      "Full image-layer credential scanning and clean-host Compose acceptance are pending.",
+      "Licensing and complete image SBOM/notice review remain unresolved.",
+      "The 35/90 KPM stream is not correlated to the saved final ns-3 lifecycle UUID."
+    ]
+  },
+  "compose_images": {
+    "open5gs": {
+      "reference": "shakirulewu/oran-portable:open5gs-v2.1.1",
+      "saved_candidate_config_id": "sha256:b068c666f5da6d45d3396b851bc6135ce96143b54913f81b246f2c9a0523f9be",
+      "registry_manifest_digest": null
+    },
+    "flexric": {
+      "reference": "shakirulewu/oran-portable:flexric-v2.1.1",
+      "saved_candidate_config_id": "sha256:174e1b47b32323ee2d9b3b7ee32edff7153eda615939436e8ae90683912cb457",
+      "registry_manifest_digest": null
+    },
+    "influxdb": {
+      "reference": "influxdb@sha256:2601e27d6b7eac276017d7ea48d2685d52639cea974744b5877924376283a4cd",
+      "saved_candidate_config_id": "sha256:2601e27d6b7eac276017d7ea48d2685d52639cea974744b5877924376283a4cd",
+      "compose_reference_digest": "sha256:2601e27d6b7eac276017d7ea48d2685d52639cea974744b5877924376283a4cd",
+      "registry_manifest_digest_independently_verified": false
+    },
+    "gui_gui_bridge_gui_pusher": {
+      "reference": "shakirulewu/oran-portable:gui-v2.1.1",
+      "saved_candidate_config_id": "sha256:3ec4fa192e4c509b3dd2252ef2658c2ab5d2e01f490d04792d4cedd79bf51ade",
+      "registry_manifest_digest": null,
+      "same_image_for_all_three_services": true
+    },
+    "ns3_ran": {
+      "reference": "shakirulewu/oran-portable:ns3-v2.1.1",
+      "saved_candidate_runtime_base_reference": "local/ns3-runtime:v2.1.1-cwo3pmey-r3",
+      "saved_candidate_runtime_base_config_id": "sha256:79bb5f52d798468299c423c35d904efe55f91f072b4c2b4c1e6ef0baeb3f4b69",
+      "final_config_id": "sha256:fbb4cbbbcfe2d01276c56cc1da87ac623058dc6fca03736d4822064140baa067",
+      "registry_manifest_digest": null,
+      "note": "Candidate ran with exact scenario/LTE/mmWave ELF files mounted into the runtime-base container. The staged Dockerfile overlays these into a release image; that image was not built."
+    },
+    "image_identity_provenance": {
+      "saved_snapshot": "Restricted PC2 candidate inspection snapshot; excluded from the public package.",
+      "snapshot_is_current_daemon_inspection": false,
+      "latest_run_ids_file_contains_image_ids": false,
+      "current_docker_inspection": "unavailable: workspace Docker socket access denied",
+      "semantics": "Saved sha256 image IDs are Docker config IDs; they are not represented as registry manifest digests."
+    }
+  },
+  "candidate_run": {
+    "directory": "run-zh0qt4gd",
+    "saved_lifecycle_uuid": "df740b04adbd4e2f9d19374c01b768f0",
+    "saved_telemetry_run_id": "1797619638125",
+    "saved_ns3_exit_code": 0,
+    "saved_traffic_exit_code": 0,
+    "operator_reported_flexric_exit_code": 0,
+    "operator_reported_kpm_indications": 35,
+    "operator_reported_pdcp_rate_records": 90,
+    "locally_correlated_kpm_indications": 2,
+    "locally_correlated_pdcp_rate_records": 10,
+    "separate_35_90_log_uuid": "8fb6e8c89f884506ac21d2917e96de5e",
+    "kpm_correlation_status": "UNRESOLVED: separate 35/90 log UUID does not match saved lifecycle UUID; basic KPM reception is supported by the matching 2/10 log, but the larger counts cannot be attributed to this final run."
+  },
+  "verified_candidate_payload": {
+    "source_tree_comparisons": {
+      "candidate_app_tree": "MATCH",
+      "candidate_open5gs_subscriber_importer": "MATCH",
+      "candidate_flexric_kpm_source": "MATCH"
+    },
+    "runtime_elf_files": {
+      "scenario": {
+        "sha256": "6bc9e763f8c2418c1a5a59fe169a9ea5abfcf6e2457beb64ab163a25fc2d16ef",
+        "gnu_build_id": "547ffd9be48042012a5d156580ea878719945334",
+        "installed_path": "/opt/ns3/build/scratch/ns3.42-scenario-zero-slicing-default"
+      },
+      "lte": {
+        "sha256": "db6b3f03eb6ee97196b4b6fde25acda7f897c7ed4760567e916aabe1ca31504a",
+        "gnu_build_id": "0c7417411c8f60838443da5553220aac72ea4add",
+        "installed_path": "/opt/ns3/build/lib/libns3.42-lte-default.so"
+      },
+      "mmwave": {
+        "sha256": "131ecbeebe3f42e9611d1dc306ae351cb9d6e9e9b36e998a3b51d604ce7ef390",
+        "gnu_build_id": "6ceeda31de69a96b6a93e72b732974c2170735c1",
+        "installed_path": "/opt/ns3/build/lib/libns3.42-mmwave-default.so"
+      },
+      "additional_runtime_dependency": {
+        "name": "libngapcodec.so",
+        "runtime_base_config_id": "sha256:79bb5f52d798468299c423c35d904efe55f91f072b4c2b4c1e6ef0baeb3f4b69",
+        "sha256": null,
+        "note": "Required dependency is recorded; its file hash could not be read without container filesystem access."
+      }
+    }
+  },
+  "offline_validation": {
+    "unittest": {
+      "passed": 21,
+      "failed": 0,
+      "result": "PASS"
+    },
+    "python_ast_files": {
+      "passed": 58,
+      "failed": 0,
+      "result": "PASS"
+    },
+    "shell_syntax": "PASS",
+    "package_structure": "PASS: 14 required paths; pull-only Compose; gated ns3-ran; mirrored scenario; three ELF checksums.",
+    "locked_ns3_source_dependencies": "PASS: 2 group-scoped artifacts.",
+    "locked_open5gs_core_dependencies": "PASS: 790 group-scoped artifacts.",
+    "open5gs_build_context_private_data_scan": "PASS: context and locked source archives; no private subscriber/environment file detected.",
+    "markdown_local_links": "PASS: 11 Markdown files, no missing local links.",
+    "docker_build_compose_start_image_layer_scan_or_fresh_pc_test": "NOT RUN",
+    "jinja_template_compilation": "NOT RUN: Jinja2 is not installed in the workspace; the user-reported live GUI verification is separately noted in RELEASE-VERIFICATION.md.",
+    "full_project_lock_scope": "PARTIAL: group-scoped source archive checks pass; copied ns-3 project lock has 7 path hash mismatches and 73 paths absent from the reduced ns-3 context. Full source build not verified.",
+    "ns3_source_archive_path_schema_scan": "PASS: both staged ns-3 source archives; image-layer scan remains pending."
+  },
+  "licensing": {
+    "license_texts_staged": true,
+    "project_wide_license_resolved": false,
+    "component_redistribution_review_complete": false,
+    "image_sbom_complete": false,
+    "publication_clearance": false,
+    "details": "See docs/LICENSING.md; generated E2SM notices, OAI Public License terms, GPL modification notices, dependency inventory, and project-level licensing remain to be resolved."
+  },
+  "locked_source_archives": {
+    "ns3_mmwave": {
+      "path": "build-contexts/ns3/source/ns3-mmwave-working.tar.gz",
+      "sha256": "f69941dce27bd69ea77338ca6406949313bd8f5de0ae0f51ebc23c7dbbbd9c80"
+    },
+    "e2sim_kpm_v3": {
+      "path": "build-contexts/ns3/source/e2sim-kpmv3-working.tar.gz",
+      "sha256": "dc5029ee744a2f9dc3668285ffe647996a30d69a5503cca0f776b51dd05cd081"
+    },
+    "open5gs": {
+      "path": "build-contexts/open5gs/vendor/open5gs.tar.gz",
+      "sha256": "001fa15686333301e442ae15cc64d9cd3b7c9b0125c796214968e75c1fdf1a85",
+      "commit": "d9d3abdd480be96fac3bc8a997e83446648763ca"
+    }
+  }
+}

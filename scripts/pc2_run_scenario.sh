@@ -42,5 +42,5 @@ for cell in $(seq 2 $((N_GNBS + 1))); do
   done
 done
 
-./ns3 run --no-build "scratch/scenario-zero-slicing --ues=${N_UES} --simTime=${SIM_TIME} --e2TermIp=10.77.0.3 --N_MmWaveEnbNodes=${N_GNBS} --Bandwidth=${BANDWIDTH} --CenterFrequency=${FREQUENCY} --IntersideDistanceCells=${CELL_DISTANCE} --IntersideDistanceUEs=${UE_DISTANCE} --N_AntennasMcUe=${UE_ANTENNAS} --N_AntennasMmWave=${GNB_ANTENNAS} --hoSinrDifference=${HO_SINR} --indicationPeriodicity=${E2_PERIOD}${rng_args}" \
+./ns3 run --no-build "scratch/scenario-zero-slicing --ues=${N_UES} --simTime=${SIM_TIME} --e2TermIp=${E2_TERM_IP:-10.77.0.3} --N_MmWaveEnbNodes=${N_GNBS} --Bandwidth=${BANDWIDTH} --CenterFrequency=${FREQUENCY} --IntersideDistanceCells=${CELL_DISTANCE} --IntersideDistanceUEs=${UE_DISTANCE} --N_AntennasMcUe=${UE_ANTENNAS} --N_AntennasMmWave=${GNB_ANTENNAS} --hoSinrDifference=${HO_SINR} --indicationPeriodicity=${E2_PERIOD}${rng_args}" \
   2>&1 | tee /logs/runtime-slice.log

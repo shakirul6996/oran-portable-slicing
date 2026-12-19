@@ -1,0 +1,47 @@
+{
+  "release": "2.1.1",
+  "status": "CANDIDATE_PENDING_REGISTRY_PUBLICATION",
+  "repository": "https://github.com/shakirul6996/oran-portable-slicing",
+  "branch": "portable-v2.1",
+  "compose": "compose.portable-v2.1.1.yaml",
+  "image_references": {
+    "open5gs": "shakirulewu/oran-portable:open5gs-v2.1.1",
+    "flexric": "shakirulewu/oran-portable:flexric-v2.1.1",
+    "influxdb": "influxdb@sha256:2601e27d6b7eac276017d7ea48d2685d52639cea974744b5877924376283a4cd",
+    "gui_bridge_pusher": "shakirulewu/oran-portable:gui-v2.1.1",
+    "ns3_ran": "shakirulewu/oran-portable:ns3-v2.1.1"
+  },
+  "saved_candidate_config_ids": {
+    "open5gs": "sha256:b068c666f5da6d45d3396b851bc6135ce96143b54913f81b246f2c9a0523f9be",
+    "flexric": "sha256:174e1b47b32323ee2d9b3b7ee32edff7153eda615939436e8ae90683912cb457",
+    "gui_bridge_pusher": "sha256:3ec4fa192e4c509b3dd2252ef2658c2ab5d2e01f490d04792d4cedd79bf51ade",
+    "ns3_runtime_base": "sha256:79bb5f52d798468299c423c35d904efe55f91f072b4c2b4c1e6ef0baeb3f4b69",
+    "ns3_release_image": "sha256:fbb4cbbbcfe2d01276c56cc1da87ac623058dc6fca03736d4822064140baa067"
+  },
+  "saved_influxdb_reference_digest": "sha256:2601e27d6b7eac276017d7ea48d2685d52639cea974744b5877924376283a4cd",
+  "identity_semantics": "Saved values are image config IDs except the InfluxDB value, which is a pinned RepoDigest. The ns-3 release image ID is the locally inspected copy-only image; registry digest pending.",
+  "runtime_payload": {
+    "scenario_sha256": "6bc9e763f8c2418c1a5a59fe169a9ea5abfcf6e2457beb64ab163a25fc2d16ef",
+    "lte_sha256": "db6b3f03eb6ee97196b4b6fde25acda7f897c7ed4760567e916aabe1ca31504a",
+    "mmwave_sha256": "131ecbeebe3f42e9611d1dc306ae351cb9d6e9e9b36e998a3b51d604ce7ef390",
+    "ngap_codec": {
+      "container_path": "/opt/ns3/cmake-cache/ngap-codec/libngapcodec.so",
+      "provided_by": "local/ns3-runtime:v2.1.1-cwo3pmey-r3",
+      "saved_base_config_id": "sha256:79bb5f52d798468299c423c35d904efe55f91f072b4c2b4c1e6ef0baeb3f4b69",
+      "file_sha256": null,
+      "status": "operator-confirmed present in the verified PC2 runtime base; file SHA-256 not recorded"
+    }
+  },
+  "blockers": [
+    "New v2.1.1 image tags and registry manifest digests have not been published or verified.",
+    "Public redistribution licensing/SBOM review remains unresolved.",
+    "Fresh-PC pull-only installation has not been executed.",
+    "The full development source lock remains broader than the reduced source context; this blocks a source-build claim, not the pull-only runtime package.",
+    "New v2.1.1 image tags and registry manifest digests have not been published or verified."
+  ],
+  "publication": {
+    "github": false,
+    "docker_hub": false,
+    "stable": false
+  }
+}

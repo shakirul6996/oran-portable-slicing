@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Create installation-local Open5GS demo records with fresh random credentials.
 
-The simulated RAN identifies users by SUPI. Current N2 integration does not
-perform UE AKA or consume K/OPc on the simulated UE side; those values are
-provisioned only into the Open5GS subscriber database.
+The simulated RAN identifies users by SUPI and consumes the matching K/OPc
+from this installation-local CSV during the 5G-AKA exchange. The same CSV is
+used to provision Open5GS subscribers.
 """
 import argparse
 import csv
@@ -39,17 +39,17 @@ def build_rows(count=10, token_hex=secrets.token_hex):
 
 def write_private_csv(path, count=10):
     target = Path(path)
-    target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    os.chmod(target.parent, 0o700)
+    target.parent.mkdir(parents=True, exist_ok=True, mode=0o2750)
+    os.chmod(target.parent, 0o2750)
     fd, temporary = tempfile.mkstemp(prefix=".subscriber-", dir=target.parent)
     try:
-        os.fchmod(fd, 0o600)
+        os.fchmod(fd, 0o640)
         with os.fdopen(fd, "w", newline="") as stream:
             csv.writer(stream).writerows(build_rows(count))
             stream.flush()
             os.fsync(stream.fileno())
         os.link(temporary, target)
-        os.chmod(target, 0o600)
+        os.chmod(target, 0o640)
     finally:
         try:
             os.unlink(temporary)

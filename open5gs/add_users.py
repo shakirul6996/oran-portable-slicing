@@ -96,6 +96,9 @@ def add_user(
                 )
             extra_slice["sd"] = f"{extra_sd:06x}"
 
+        # UE1 PSI 6 needs a distinct UPF IPv4 lookup key.
+        if ip_alloc == "10.45.1.2" and extra_slice["sst"] == 2:
+            extra_slice["session"][0]["ue"]["ipv4"] = "10.45.1.102"
         slice_data.append(extra_slice)
 
     sub_data = {
@@ -132,7 +135,7 @@ def read_from_db(db_file):
         print(f"Error reading subscriber_db.csv: {e}")
         return None
 
-    for raw_line in fh:
+    for line_number, raw_line in enumerate(fh, start=1):
         line = raw_line.strip()
 
         if not line or line.startswith("#"):
@@ -154,7 +157,7 @@ def read_from_db(db_file):
         else:
             print(
                 f"Invalid subscriber CSV row: expected 8, 10 or 11 fields, "
-                f"got {len(fields)}: {line}"
+                f"got {len(fields)} at row {line_number}"
             )
             return None
 
@@ -241,12 +244,14 @@ def main(mongodb, mongodb_port, subscriber_data):
         try:
             sub_data = add_user(**ue)
             # Add Subscriber using dict of sub_data
-            print(open5gs_client.AddSubscriber(sub_data))
+            open5gs_client.AddSubscriber(sub_data)
+            print("[Open5GS] Subscriber provisioned")
         except pymongo.errors.DuplicateKeyError:
-            print(f"UE (IMSI={ue['imsi']}) already exists, updating it.")
+            print("[Open5GS] Existing subscriber updated")
             sub_data = add_user(**ue)
             # Update Subscriber using dict of sub_data
-            print(open5gs_client.UpdateSubscriber(ue["imsi"], sub_data))
+            open5gs_client.UpdateSubscriber(ue["imsi"], sub_data)
+            print("[Open5GS] Subscriber updated")
 
 
 if __name__ == "__main__":

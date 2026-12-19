@@ -268,7 +268,7 @@ scp:
 ausf:
   sbi:
     server:
-      - address: 127.0.0.11
+      - address: 127.0.0.111
         port: 7777
     client:
       scp:
