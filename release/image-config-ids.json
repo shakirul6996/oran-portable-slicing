@@ -2,21 +2,21 @@
   "schema_version": 2,
   "repository": "shakirulewu/oran-portable",
   "candidate_source": "PC2 saved image identities plus the operator-provided verified ns-3 runtime-base identity",
-  "identity_semantics": "expected_config_id values are Docker image config IDs, not registry manifest digests. InfluxDB is verified by its pinned RepoDigest.",
+  "identity_semantics": "registry_manifest_digest stores the Docker Hub image manifest digest, verified against Docker RepoDigests. Docker .Id is a distinct local image config ID. InfluxDB is pinned by expected_repo_digest.",
   "images": {
     "open5gs": {
       "reference": "shakirulewu/oran-portable:open5gs-v2.1.1",
-      "expected_config_id": "sha256:b068c666f5da6d45d3396b851bc6135ce96143b54913f81b246f2c9a0523f9be",
+      "expected_config_id": null,
       "source_reference": "shakirulewu/oran-portable:open5gs-v2.1",
-      "registry_manifest_digest": null,
-      "identity_status": "saved candidate ID; must match on PC2 before tagging"
+      "registry_manifest_digest": "sha256:b068c666f5da6d45d3396b851bc6135ce96143b54913f81b246f2c9a0523f9be",
+      "identity_status": "Registry tag published; exact digest checked on fresh host during startup"
     },
     "flexric": {
       "reference": "shakirulewu/oran-portable:flexric-v2.1.1",
-      "expected_config_id": "sha256:174e1b47b32323ee2d9b3b7ee32edff7153eda615939436e8ae90683912cb457",
+      "expected_config_id": null,
       "source_reference": "shakirulewu/oran-portable:flexric-v2.1",
-      "registry_manifest_digest": null,
-      "identity_status": "saved candidate ID; must match on PC2 before tagging"
+      "registry_manifest_digest": "sha256:174e1b47b32323ee2d9b3b7ee32edff7153eda615939436e8ae90683912cb457",
+      "identity_status": "Registry tag published; exact digest checked on fresh host during startup"
     },
     "influxdb": {
       "reference": "influxdb@sha256:2601e27d6b7eac276017d7ea48d2685d52639cea974744b5877924376283a4cd",
@@ -26,14 +26,14 @@
     },
     "gui": {
       "reference": "shakirulewu/oran-portable:gui-v2.1.1",
-      "expected_config_id": "sha256:3ec4fa192e4c509b3dd2252ef2658c2ab5d2e01f490d04792d4cedd79bf51ade",
+      "expected_config_id": null,
       "source_reference": "saved PC2 candidate GUI image",
-      "registry_manifest_digest": null,
-      "identity_status": "saved candidate ID; GUI, Bridge, and Pusher share this image"
+      "registry_manifest_digest": "sha256:3ec4fa192e4c509b3dd2252ef2658c2ab5d2e01f490d04792d4cedd79bf51ade",
+      "identity_status": "Registry tag published; exact digest checked on fresh host during startup"
     },
     "ns3": {
       "reference": "shakirulewu/oran-portable:ns3-v2.1.1",
-      "expected_config_id": "sha256:fbb4cbbbcfe2d01276c56cc1da87ac623058dc6fca03736d4822064140baa067",
+      "expected_config_id": null,
       "runtime_base_reference": "local/ns3-runtime:v2.1.1-cwo3pmey-r3",
       "runtime_base_config_id": "sha256:79bb5f52d798468299c423c35d904efe55f91f072b4c2b4c1e6ef0baeb3f4b69",
       "runtime_artifacts": {
@@ -42,9 +42,9 @@
         "mmwave": "sha256:131ecbeebe3f42e9611d1dc306ae351cb9d6e9e9b36e998a3b51d604ce7ef390"
       },
       "runtime_dependency": "/opt/ns3/cmake-cache/ngap-codec/libngapcodec.so",
-      "registry_manifest_digest": null,
-      "identity_status": "local copy-only release image inspected; registry digest pending"
+      "registry_manifest_digest": "sha256:fbb4cbbbcfe2d01276c56cc1da87ac623058dc6fca03736d4822064140baa067",
+      "identity_status": "Registry tag published; exact digest checked on fresh host during startup"
     }
   },
-  "publication_status": "PENDING_REGISTRY_TAGS_AND_DIGESTS"
+  "publication_status": "PUBLISHED_REGISTRY_TAGS_FRESH_PC_ACCEPTANCE_PENDING"
 }
