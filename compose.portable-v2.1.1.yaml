@@ -121,6 +121,8 @@ services:
       - ./telemetry:/telemetry:ro
       - ./logs:/runtime-logs:ro
       - ./app/run_history.py:/app/run_history.py:ro
+      # Supply the release-matched GUI traffic lifecycle handler without rebuilding the published image.
+      - ./app/src/http/data_controller.py:/app/src/http/data_controller.py:ro
       - ./app/src/templates/chart.html:/app/src/templates/chart.html:ro
 
   gui-bridge:
