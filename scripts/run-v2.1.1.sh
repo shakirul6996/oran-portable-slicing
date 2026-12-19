@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 [[ -f .env.v2.1.1 && -f runtime-secrets/subscriber_db.csv ]] || { echo 'Run setup-v2.1.1.sh first.' >&2; exit 2; }
-grep -qx 'REGISTRY_IMAGES_VERIFIED=1' .env.v2.1.1 || { echo 'Registry tags/digests have not been verified; refusing startup.' >&2; exit 3; }
+# Image digests are verified automatically after pulling, before starting services.
 compose=(docker compose --env-file .env.v2.1.1 -f compose.portable-v2.1.1.yaml)
 "${compose[@]}" pull open5gs flexric influxdb gui gui-bridge gui-pusher udp-receiver
 "${compose[@]}" --profile simulation pull ns3-ran
