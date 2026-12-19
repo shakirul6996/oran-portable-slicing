@@ -25,7 +25,8 @@ def write_status(**value):
 
 
 def destinations(ues):
-    return [(f'10.45.1.{i + 2}', 5000) for i in range(ues)] + [('10.45.1.2', 6000)]
+    # UE1's additional PSI=6 PDU session receives the distinct 10.45.1.102 address.
+    return [(f'10.45.1.{i + 2}', 5000) for i in range(ues)] + [('10.45.1.102', 6000)]
 
 
 def packet(sequence, size=1200, sim_ns=0):
